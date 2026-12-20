@@ -1,0 +1,71 @@
+---
+title: "Slide Editor"
+subtitle: "A short demo — render it, open it in the browser and press E"
+lang: en
+format:
+  revealjs:
+    width: 1600
+    height: 900
+    transition: none
+    embed-resources: true
+filters:
+  - slide-editor
+slide-editor:
+  templates: templates.qmd
+---
+
+## Text you can edit in place {.smaller}
+
+Press **E** to enter edit mode, click a paragraph and press **Enter**
+(or double-click) to edit its markdown.
+
+- Lists are editable too
+- So are block quotes and titles
+- `Ctrl+S` writes every change back to this `.qmd`
+
+::: {.absolute left=1000px top=600px width=480px}
+A free text box: drag it around, resize it, align it in the inspector (**I**).
+:::
+
+## An image
+
+![](images/chart.svg){.absolute left=200px top=180px width=800px}
+
+::: {.absolute left=1060px top=300px width=420px}
+Select the image to **move**, **resize**, **crop** or **replace** it
+(drop a file on it).
+:::
+
+## A table and a quote
+
+| Month | Visitors | Change |
+|:------|---------:|-------:|
+| March |    1,700 |   +21% |
+| April |    2,200 |   +29% |
+| May   |    2,500 |   +14% |
+
+> Double-click a table to edit it cell by cell; paste cells straight
+> from a spreadsheet.
+
+## Shapes
+
+::: {.absolute .se-shape .se-rect left=180px top=260px width=420px height=240px style="--se-shape-color: #2563eb; --se-shape-fill: #dbeafe;"}
+Text inside a shape
+:::
+
+::: {.absolute .se-shape .se-circle left=720px top=250px width=260px height=260px style="--se-shape-color: #16a34a; --se-shape-stroke: 8px;"}
+:::
+
+::: {.absolute .se-shape .se-arrow .fragment left=1060px top=360px width=380px height=60px style="--se-shape-color: #dc2626; transform: rotate(-20deg);"}
+:::
+
+::: {.absolute left=180px top=620px width=1260px}
+**+ Shape** adds rectangles, circles, lines and arrows. Color, stroke, fill,
+opacity and rotation live in the inspector; the arrow is a rotated fragment.
+:::
+
+---
+
+A slide without a title starts at a lone `---` line.
+
+Organize (**O**), **+ Slide** and **Duplicate** work with it too.

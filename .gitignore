@@ -1,0 +1,24 @@
+# generated at render time by slide-editor.lua (ASCII-only copies)
+*.ascii.js
+*.ascii.css
+
+# rendered examples
+example/*.html
+example/*_files/
+/.quarto/
+*.quarto_ipynb
+
+# temporary and system files
+*.tmp
+*.bak
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+.vscode/
+.Rproj.user/
+.Rhistory
+
+**/*.quarto_ipynb
+CLAUDE.md

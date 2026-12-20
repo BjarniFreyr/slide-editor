@@ -1,0 +1,7 @@
+# Only for rendering the examples from a clone of this repository
+# (Quarto finds _extensions/ at the project root). `quarto add` copies just
+# _extensions/slide-editor/ into your project; this file is not installed.
+project:
+  type: default
+  render:
+    - example/*.qmd

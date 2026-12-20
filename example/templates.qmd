@@ -1,0 +1,44 @@
+---
+title: "Slide templates"
+lang: en
+format:
+  revealjs:
+    width: 1600
+    height: 900
+    transition: none
+---
+
+<!--
+  Templates for the "+ Slide" button (slide-editor: templates: templates.qmd).
+  Each template is one slide; the comment right above it names it in the
+  gallery. Render this file once so the gallery can show a preview.
+-->
+
+<!-- ===== TITLE AND TEXT ===== -->
+## Slide title
+
+Write the main point here.
+
+- First idea
+- Second idea
+
+<!-- ===== TWO COLUMNS ===== -->
+## Two columns
+
+:::: {.columns}
+::: {.column width="50%"}
+Left column
+:::
+::: {.column width="50%"}
+Right column
+:::
+::::
+
+<!-- ===== IMAGE WITH CAPTION ===== -->
+## Image with a caption
+
+![](images/chart.svg){.absolute left=200px top=180px width=800px}
+
+::: {.absolute left=1060px top=300px width=420px}
+Caption or comment about the image.
+:::

@@ -1,0 +1,588 @@
+/* slide-editor.css — interface do editor (só no modo de edição, tecla E) e,
+   no fim (@slide-editor-shapes-begin … -end), o desenho das formas, que é
+   parte dos slides */
+
+/* ---- tema da interface (Auto / Claro / Escuro) ------------------------------
+   As cores da interface do editor vêm destas variáveis, definidas só em
+   .ed-ui: os slides, o modo slideshow e o ?print-pdf nunca mudam. O tema vai
+   em <html data-ed-tema="auto|claro|escuro"> (src/tema.js); "auto" (ou sem
+   o atributo) segue prefers-color-scheme. */
+.ed-ui {
+  color-scheme: light;
+  --ed-cor: #2563eb;            /* destaque: seleção, botões principais */
+  --ed-cor-forte: #1d4ed8;      /* destaque ao passar o mouse */
+  --ed-cor-texto: #1d4ed8;      /* texto na cor de destaque */
+  --ed-fundo: #ffffff;          /* barra, inspetor, janelas */
+  --ed-fundo-2: #f3f4f6;        /* fundos secundários, código, cabeçalhos */
+  --ed-fundo-grade: #eceef2;    /* fundo da tela Organizar */
+  --ed-campo: #ffffff;          /* campos, botões, chips */
+  --ed-borda: #d1d5db;
+  --ed-borda-suave: #e5e7eb;
+  --ed-texto: #1f2937;
+  --ed-suave: #6b7280;
+  --ed-desligado: #b8bcc4;
+  --ed-hover: #eef2ff;
+  --ed-hover-borda: #c7d2fe;
+  --ed-ativo: #dfe7fb;          /* chips e botões ligados */
+  --ed-sombra: 0 4px 16px rgba(0, 0, 0, 0.18);
+  --ed-sombra-forte: 0 10px 40px rgba(0, 0, 0, 0.4);
+  --ed-erro: #b91c1c;
+  --ed-erro-fundo: #fef2f2;
+  --ed-erro-borda: #fecaca;
+  --ed-alerta: #b45309;
+  --ed-alerta-fundo: #fffbeb;
+  --ed-alerta-borda: #fcd34d;
+  --ed-ok: #15803d;
+  --ed-xadrez-1: #e5e7eb;       /* fundo quadriculado do recorte */
+  --ed-xadrez-2: #f9fafb;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ed-texto);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.ed-ui * { box-sizing: border-box; }
+html[data-ed-tema="escuro"] .ed-ui {
+  color-scheme: dark;
+  --ed-cor: #3b82f6; --ed-cor-forte: #2563eb; --ed-cor-texto: #93c5fd;
+  --ed-fundo: #1f2228; --ed-fundo-2: #2a2e36; --ed-fundo-grade: #15171b; --ed-campo: #2a2e36;
+  --ed-borda: #434955; --ed-borda-suave: #343944;
+  --ed-texto: #e5e7eb; --ed-suave: #9ca3af; --ed-desligado: #5b6270;
+  --ed-hover: #2f3a52; --ed-hover-borda: #4b5d85; --ed-ativo: #26385c;
+  --ed-sombra: 0 4px 16px rgba(0, 0, 0, 0.5); --ed-sombra-forte: 0 10px 40px rgba(0, 0, 0, 0.7);
+  --ed-erro: #f87171; --ed-erro-fundo: #3b1d1f; --ed-erro-borda: #7f2a2f;
+  --ed-alerta: #fbbf24; --ed-alerta-fundo: #3a2f12; --ed-alerta-borda: #8a6a1c;
+  --ed-ok: #4ade80;
+  --ed-xadrez-1: #2a2e36; --ed-xadrez-2: #1f2228;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-ed-tema="claro"]) .ed-ui {
+    color-scheme: dark;
+    --ed-cor: #3b82f6; --ed-cor-forte: #2563eb; --ed-cor-texto: #93c5fd;
+    --ed-fundo: #1f2228; --ed-fundo-2: #2a2e36; --ed-fundo-grade: #15171b; --ed-campo: #2a2e36;
+    --ed-borda: #434955; --ed-borda-suave: #343944;
+    --ed-texto: #e5e7eb; --ed-suave: #9ca3af; --ed-desligado: #5b6270;
+    --ed-hover: #2f3a52; --ed-hover-borda: #4b5d85; --ed-ativo: #26385c;
+    --ed-sombra: 0 4px 16px rgba(0, 0, 0, 0.5); --ed-sombra-forte: 0 10px 40px rgba(0, 0, 0, 0.7);
+    --ed-erro: #f87171; --ed-erro-fundo: #3b1d1f; --ed-erro-borda: #7f2a2f;
+    --ed-alerta: #fbbf24; --ed-alerta-fundo: #3a2f12; --ed-alerta-borda: #8a6a1c;
+    --ed-ok: #4ade80;
+    --ed-xadrez-1: #2a2e36; --ed-xadrez-2: #1f2228;
+  }
+}
+/* o que mostra slides dentro da interface (miniaturas, prévia) fica claro */
+.ed-ui .ed-mini-tela, .ed-ui .ed-previa iframe { color-scheme: light; }
+
+/* nada disso no PDF */
+@media print { .ed-ui { display: none !important; } }
+html.reveal-print .ed-ui { display: none !important; }
+
+/* ---- enquanto edita ------------------------------------------------------ */
+html.ed-editando .reveal .slides section .fragment {
+  opacity: 1 !important;
+  visibility: inherit !important;
+  transition: none !important; /* o Reveal anima "all": arrastar e alinhar ficavam atrasados */
+}
+/* o transform dos efeitos de fragmento (fade-up, grow...) sai; o de uma
+   forma girada (transform: rotate(…) no style=) fica, para a rotação
+   aparecer enquanto se edita */
+html.ed-editando .reveal .slides section .fragment:not(.se-shape):not(.ed-forma) { transform: none !important; }
+html.ed-editando .reveal .slides section [data-ed] { cursor: default; }
+html.ed-editando .reveal .slides section .absolute[data-ed] { cursor: move; }
+html.ed-editando .reveal .slides section,
+html.ed-editando .reveal .slides section * { user-select: none; -webkit-user-select: none; }
+.reveal .ed-apagado { display: none !important; }
+.reveal img.ed-recorte-pendente { outline: 3px dashed #f59e0b; outline-offset: 2px; }
+.ed-img-previa { display: inline-block; padding: 0.2em 0.4em; border: 1px dashed #999; font-size: 0.6em; color: #666; }
+
+/* ---- camada de seleção --------------------------------------------------- */
+.ed-camada { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; }
+html:not(.ed-editando) .ed-camada { display: none; }
+.ed-sobre {
+  position: fixed; display: none; pointer-events: none;
+  outline: 1px dashed var(--ed-cor); outline-offset: 1px;
+}
+.ed-caixa {
+  position: fixed; display: none; pointer-events: none;
+  outline: 2px solid var(--ed-cor); outline-offset: 1px;
+}
+.ed-caixa:not(.ed-movel) { outline-style: dashed; }
+.ed-alca {
+  position: absolute; width: 11px; height: 11px; margin: -6px 0 0 -6px;
+  background: #fff; border: 2px solid var(--ed-cor); border-radius: 2px;
+  pointer-events: auto;
+}
+.ed-alca-n { left: 50%; top: 0; cursor: ns-resize; }
+.ed-alca-s { left: 50%; top: 100%; cursor: ns-resize; }
+.ed-alca-e { left: 100%; top: 50%; cursor: ew-resize; }
+.ed-alca-w { left: 0; top: 50%; cursor: ew-resize; }
+.ed-alca-nw { left: 0; top: 0; cursor: nwse-resize; }
+.ed-alca-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.ed-alca-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.ed-alca-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.ed-rotulo {
+  position: absolute; left: -2px; bottom: 100%; margin-bottom: 4px;
+  background: var(--ed-cor); color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 3px;
+  white-space: nowrap; font-family: system-ui, sans-serif;
+}
+/* seleção múltipla: um destaque por elemento, sem alças; a âncora (o
+   primeiro selecionado, referência do "igualar tamanho") com traço forte */
+.ed-caixa-multi {
+  position: fixed; display: none; pointer-events: none;
+  outline: 1.5px dashed var(--ed-cor); outline-offset: 1px;
+}
+.ed-caixa-multi.ed-movel { outline-style: solid; }
+.ed-caixa-multi.ed-ancora { outline-width: 2.5px; }
+/* caixa de seleção (laço) arrastada no fundo do slide */
+.ed-laco {
+  position: fixed; display: none; pointer-events: none;
+  border: 1px solid var(--ed-cor); background: rgba(37, 99, 235, 0.08);
+}
+.ed-guia { position: fixed; display: none; background: #ec4899; pointer-events: none; }
+.ed-guia-v { width: 1px; }
+.ed-guia-h { height: 1px; }
+
+/* ---- barra --------------------------------------------------------------- */
+.ed-barra {
+  position: fixed; top: 6px; left: 50%; transform: translateX(-50%);
+  display: none; flex-wrap: wrap; align-items: center; gap: 2px;
+  /* max-content: com left: 50%, a largura "que cabe" seria só meia tela e a
+     barra quebrava em duas linhas mesmo havendo espaço */
+  width: max-content; max-width: calc(100vw - 16px);
+  background: var(--ed-fundo); border: 1px solid var(--ed-borda); border-radius: 8px;
+  box-shadow: var(--ed-sombra); padding: 5px 6px; z-index: 2147483001;
+}
+.ed-barra.ed-visivel { display: flex; }
+.ed-barra button {
+  font: inherit; border: 1px solid transparent; background: transparent; color: var(--ed-texto);
+  padding: 3px 7px; border-radius: 5px; cursor: pointer; white-space: nowrap;
+}
+/* ações do que está selecionado: só as que valem aparecem */
+.ed-barra .ed-ctx { display: contents; }
+.ed-barra [hidden] { display: none !important; }
+.ed-barra .ed-alternar.ed-ligado { background: var(--ed-ativo); border-color: var(--ed-cor); color: var(--ed-cor-texto); }
+.ed-barra button:hover:not(:disabled) { background: var(--ed-hover); border-color: var(--ed-hover-borda); }
+.ed-barra button:disabled { color: var(--ed-desligado); cursor: default; }
+.ed-barra .ed-salvar { border-color: var(--ed-borda); }
+.ed-barra .ed-tema { min-width: 2em; color: var(--ed-suave); }
+.ed-barra .ed-salvar.ed-tem { background: var(--ed-cor); color: #fff; border-color: var(--ed-cor); }
+.ed-barra .ed-salvar.ed-tem:hover { background: var(--ed-cor-forte); }
+.ed-nome { font-weight: 600; color: var(--ed-cor-texto); padding: 0 4px 0 3px; }
+.ed-sep { width: 1px; align-self: stretch; background: var(--ed-borda-suave); margin: 2px 3px; }
+.ed-status {
+  flex-basis: 100%; font-size: 12px; color: var(--ed-suave); padding: 2px 6px 0; min-height: 0;
+  contain: inline-size; /* uma mensagem longa quebra a linha em vez de alargar a barra */
+}
+.ed-status:empty { display: none; }
+.ed-status[data-tipo="erro"] { color: var(--ed-erro); }
+.ed-status[data-tipo="aviso"] { color: var(--ed-alerta); }
+.ed-status[data-tipo="ok"] { color: var(--ed-ok); }
+
+/* ---- inspetor (tecla I) ----------------------------------------------------
+   Painel à direita. Aberto, o slide encolhe para o lado (a .reveal fica
+   mais estreita e o Reveal recalcula a escala), então nada fica embaixo dele. */
+html.ed-editando.ed-com-inspetor .reveal { width: calc(100% - var(--ed-largura-inspetor, 270px)) !important; }
+html.ed-com-inspetor .ed-barra {
+  left: calc((100vw - var(--ed-largura-inspetor, 270px)) / 2);
+  max-width: calc(100vw - var(--ed-largura-inspetor, 270px) - 16px);
+}
+html.ed-com-inspetor .ed-ajuda { right: calc(var(--ed-largura-inspetor, 270px) + 12px); }
+.ed-inspetor {
+  position: fixed; top: 0; right: 0; bottom: 0; width: var(--ed-largura-inspetor, 270px); z-index: 2147483001;
+  background: var(--ed-fundo); border-left: 1px solid var(--ed-borda); box-shadow: -4px 0 14px rgba(0, 0, 0, 0.12);
+  display: flex; flex-direction: column;
+}
+.ed-inspetor[hidden] { display: none; }
+html:not(.ed-editando) .ed-inspetor { display: none; }
+.ed-insp-topo { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid var(--ed-borda-suave); }
+.ed-insp-topo button { font: inherit; border: 0; background: transparent; cursor: pointer; color: var(--ed-suave); padding: 2px 6px; border-radius: 4px; }
+.ed-insp-topo button:hover { background: var(--ed-fundo-2); }
+.ed-insp-corpo { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px 16px; }
+.ed-insp-titulo { margin: 2px 0 6px; font-weight: 600; }
+.ed-insp-nota { margin: 4px 0; color: var(--ed-suave); font-size: 12px; }
+.ed-insp-aviso { margin: 6px 0; padding: 6px 8px; font-size: 12px; background: var(--ed-alerta-fundo); border: 1px solid var(--ed-alerta-borda); border-radius: 6px; }
+.ed-inspetor code { font: 11.5px ui-monospace, Consolas, monospace; background: var(--ed-fundo-2); padding: 0 3px; border-radius: 3px; }
+.ed-insp-secao { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--ed-borda-suave); }
+.ed-insp-secao h4 { margin: 0 0 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ed-suave); }
+.ed-insp-grade2, .ed-insp-grade3 { display: grid; gap: 4px; }
+.ed-insp-grade2 { grid-template-columns: 1fr 1fr; }
+.ed-insp-grade3 { grid-template-columns: 1fr 1fr 1fr; }
+.ed-insp-linha { display: flex; gap: 4px; align-items: center; margin-top: 4px; }
+.ed-insp-linha .ed-insp-campo { flex: 1; }
+.ed-inspetor button {
+  font: inherit; font-size: 12px; padding: 3px 6px; border-radius: 5px; border: 1px solid var(--ed-borda);
+  background: var(--ed-campo); color: var(--ed-texto); cursor: pointer; white-space: nowrap;
+}
+.ed-inspetor button:hover:not(:disabled) { background: var(--ed-hover); border-color: var(--ed-hover-borda); }
+.ed-inspetor button:disabled { color: var(--ed-desligado); cursor: default; }
+.ed-insp-campo { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ed-insp-campo > span { flex: none; min-width: 3.2em; color: var(--ed-suave); font-size: 12px; }
+.ed-insp-campo input, .ed-insp-campo select {
+  flex: 1; min-width: 0; font: 12px ui-monospace, Consolas, monospace; color: var(--ed-texto);
+  border: 1px solid var(--ed-borda); border-radius: 4px; padding: 3px 5px; background: var(--ed-campo);
+}
+.ed-insp-campo input:focus { outline: 2px solid var(--ed-cor); outline-offset: -1px; }
+.ed-insp-campo.ed-desligado { opacity: 0.5; }
+.ed-insp-largo { margin-top: 6px; }
+.ed-insp-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.ed-inspetor .ed-chip {
+  display: inline-flex; align-items: center; gap: 2px; font: 12px ui-monospace, Consolas, monospace;
+  padding: 2px 7px; border-radius: 999px; border: 1px solid var(--ed-borda); background: var(--ed-campo); color: var(--ed-texto);
+}
+.ed-inspetor .ed-chip.ed-ativo { background: var(--ed-ativo); border-color: var(--ed-cor); color: var(--ed-cor-texto); }
+.ed-inspetor .ed-chip-fixo { padding-right: 2px; }
+.ed-inspetor .ed-chip-fixo button { border: 0; background: transparent; padding: 0 5px; font-size: 13px; line-height: 1; color: inherit; border-radius: 999px; }
+.ed-inspetor .ed-chip-fixo button:hover { background: rgba(127, 127, 127, 0.2); }
+.ed-insp-cabecalho {
+  margin: 0 0 4px; padding: 5px 7px; font: 11.5px/1.35 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-word;
+  background: var(--ed-fundo-2); border: 1px solid var(--ed-borda-suave); border-radius: 5px; color: var(--ed-texto);
+}
+/* cor, opacidade e rotação (formas e aparência) */
+.ed-insp-rot { flex: none; min-width: 4.6em; color: var(--ed-suave); font-size: 12px; }
+.ed-inspetor input.ed-insp-cor {
+  flex: none; width: 38px; height: 24px; padding: 1px 2px; border: 1px solid var(--ed-borda); border-radius: 4px;
+  background: var(--ed-campo); cursor: pointer;
+}
+.ed-inspetor input.ed-insp-faixa { flex: 1; min-width: 0; accent-color: var(--ed-cor); }
+.ed-insp-num { flex: none; min-width: 3.2em; text-align: right; font: 12px ui-monospace, Consolas, monospace; color: var(--ed-texto); }
+
+/* ---- ajuda --------------------------------------------------------------- */
+.ed-ajuda {
+  position: fixed; top: 64px; right: 16px; width: 380px; z-index: 2147483002;
+  background: var(--ed-fundo); border: 1px solid var(--ed-borda); border-radius: 8px;
+  box-shadow: var(--ed-sombra); padding: 10px 12px; max-height: calc(100vh - 80px); overflow-y: auto;
+}
+.ed-ajuda table { border-collapse: collapse; margin: 6px 0; width: 100%; }
+.ed-ajuda td { padding: 2px 4px; vertical-align: top; border-bottom: 1px solid var(--ed-borda-suave); }
+.ed-ajuda td:first-child { white-space: nowrap; font-family: ui-monospace, Consolas, monospace; color: var(--ed-cor-texto); }
+.ed-ajuda code { font: 11.5px ui-monospace, Consolas, monospace; background: var(--ed-fundo-2); padding: 0 3px; border-radius: 3px; }
+.ed-ajuda p { margin: 6px 0 0; color: var(--ed-suave); }
+.ed-ajuda .ed-ajuda-versao { font-weight: normal; color: var(--ed-suave); font-size: 0.9em; }
+
+/* ---- editor de texto ----------------------------------------------------- */
+.ed-popup {
+  position: fixed; z-index: 2147483003;
+  background: var(--ed-fundo); border: 1px solid var(--ed-borda); border-radius: 8px;
+  box-shadow: var(--ed-sombra); padding: 8px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.ed-popup-titulo { font-weight: 600; }
+.ed-popup label { display: flex; gap: 6px; align-items: center; color: var(--ed-suave); }
+.ed-popup input, .ed-popup textarea {
+  font: 13px/1.4 ui-monospace, Consolas, "Cascadia Mono", monospace; color: var(--ed-texto);
+  border: 1px solid var(--ed-borda); border-radius: 5px; padding: 5px 7px; width: 100%; background: var(--ed-campo);
+}
+.ed-popup textarea { min-height: 140px; resize: vertical; }
+.ed-popup-pe { display: flex; gap: 6px; align-items: center; }
+.ed-popup-pe span { flex: 1; color: var(--ed-suave); font-size: 11px; }
+.ed-popup button, .ed-modal button {
+  font: inherit; padding: 4px 12px; border-radius: 5px; border: 1px solid var(--ed-borda); background: var(--ed-campo);
+  color: var(--ed-texto); cursor: pointer;
+}
+.ed-popup button:hover:not(:disabled), .ed-modal button:hover:not(:disabled) { border-color: var(--ed-hover-borda); }
+.ed-popup .ed-ok, .ed-modal .ed-ok { background: var(--ed-cor); border-color: var(--ed-cor); color: #fff; }
+.ed-popup .ed-ok:hover:not(:disabled), .ed-modal .ed-ok:hover:not(:disabled) { background: var(--ed-cor-forte); }
+
+/* ---- recorte ------------------------------------------------------------- */
+.ed-modal {
+  position: fixed; inset: 0; z-index: 2147483004; background: rgba(15, 23, 42, 0.55);
+  display: flex; align-items: center; justify-content: center;
+}
+.ed-modal-caixa {
+  width: min(1200px, 94vw); height: min(860px, 92vh); background: var(--ed-fundo); border-radius: 10px;
+  display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--ed-sombra-forte);
+}
+.ed-modal-topo { display: flex; gap: 12px; align-items: baseline; padding: 10px 14px; border-bottom: 1px solid var(--ed-borda-suave); }
+.ed-modal-arquivo { color: var(--ed-suave); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.ed-palco {
+  flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+  background: repeating-conic-gradient(var(--ed-xadrez-1) 0% 25%, var(--ed-xadrez-2) 0% 50%) 50% / 20px 20px;
+}
+.ed-moldura { position: relative; touch-action: none; cursor: crosshair; }
+.ed-foto { display: block; max-width: none !important; max-height: none !important; user-select: none; -webkit-user-drag: none; }
+.ed-corte {
+  position: absolute; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5); outline: 2px solid #fff; cursor: move;
+}
+.ed-calca { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; background: #fff; border: 2px solid var(--ed-cor); }
+.ed-calca-n { left: 50%; top: 0; cursor: ns-resize; }
+.ed-calca-s { left: 50%; top: 100%; cursor: ns-resize; }
+.ed-calca-e { left: 100%; top: 50%; cursor: ew-resize; }
+.ed-calca-w { left: 0; top: 50%; cursor: ew-resize; }
+.ed-calca-nw { left: 0; top: 0; cursor: nwse-resize; }
+.ed-calca-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.ed-calca-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.ed-calca-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.ed-modal-pe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--ed-borda-suave); }
+.ed-modal-pe label { display: flex; gap: 4px; align-items: center; color: var(--ed-suave); }
+.ed-modal-pe input, .ed-modal-pe select { font: inherit; padding: 3px 5px; border: 1px solid var(--ed-borda); border-radius: 4px; background: var(--ed-campo); color: var(--ed-texto); }
+.ed-flex { flex: 1; }
+.ed-modal-nota { padding: 0 14px 10px; color: var(--ed-suave); font-size: 12px; }
+
+/* ---- slide novo ---------------------------------------------------------- */
+html.ed-editando .reveal .slides section.ed-slide-novo { outline: 3px dashed #2563eb; outline-offset: -6px; }
+html.ed-editando .reveal .slides section.ed-slide-novo::after {
+  content: var(--ed-txt-slide-novo, "new slide"); position: absolute; top: 12px; right: 14px; z-index: 5;
+  font: 600 18px/1 system-ui, sans-serif; color: #fff; background: #2563eb; padding: 5px 10px; border-radius: 4px;
+  letter-spacing: normal; text-transform: none;
+}
+
+/* ---- galeria de modelos -------------------------------------------------- */
+.ed-galeria-corpo { flex: 1; min-height: 0; display: flex; }
+.ed-modelos {
+  width: 300px; flex: none; overflow-y: auto; border-right: 1px solid var(--ed-borda-suave); padding: 6px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.ed-modal .ed-modelo {
+  text-align: left; border: 1px solid transparent; border-radius: 6px; padding: 7px 9px; background: transparent;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.ed-modal .ed-modelo:hover { background: var(--ed-fundo-2); }
+.ed-modal .ed-modelo.ed-escolhido { background: var(--ed-hover); border-color: var(--ed-hover-borda); }
+.ed-modelo small { color: var(--ed-suave); font-size: 11.5px; }
+.ed-modelo .ed-detalhe { font-style: italic; }
+.ed-galeria-direita { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ed-previa { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--ed-fundo-grade); }
+.ed-previa iframe {
+  position: absolute; border: 0; transform-origin: 0 0; pointer-events: none; background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+}
+.ed-previa-vazia { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: var(--ed-suave); }
+.ed-codigo {
+  margin: 0; max-height: 30%; overflow: auto; padding: 8px 12px; border-top: 1px solid var(--ed-borda-suave);
+  font: 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; color: var(--ed-texto); background: var(--ed-fundo-2);
+}
+.ed-dica { color: var(--ed-suave); font-size: 12px; }
+
+/* ---- perguntas ----------------------------------------------------------- */
+.ed-dialogo {
+  width: min(520px, 92vw); background: var(--ed-fundo); border-radius: 10px; padding: 16px 18px;
+  box-shadow: var(--ed-sombra-forte);
+}
+.ed-dialogo p { margin: 8px 0 14px; color: var(--ed-texto); }
+.ed-dialogo-botoes { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+/* lista do que ficou pendente ao gravar */
+.ed-dialogo ul.ed-falhas {
+  margin: 0 0 14px; padding: 8px 10px 8px 26px; max-height: 40vh; overflow: auto;
+  background: var(--ed-erro-fundo); border: 1px solid var(--ed-erro-borda); border-radius: 6px; color: var(--ed-texto); font-size: 13px;
+}
+.ed-dialogo ul.ed-falhas li { margin: 4px 0; }
+.ed-dialogo ul.ed-falhas code {
+  display: block; margin-top: 2px; font: 12px/1.35 ui-monospace, Consolas, monospace; color: var(--ed-suave);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ---- organizar slides ------------------------------------------------------ */
+.ed-modal-caixa.ed-organizar { width: 96vw; height: 94vh; max-width: none; }
+.ed-grade {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px;
+  display: flex; flex-wrap: wrap; align-content: flex-start; gap: 14px; background: var(--ed-fundo-grade);
+}
+.ed-mini { position: relative; cursor: grab; border-radius: 6px; padding: 5px; border: 2px solid transparent; }
+.ed-mini:hover { background: var(--ed-fundo-2); }
+.ed-mini.ed-mini-sel { border-color: var(--ed-cor); background: var(--ed-ativo); }
+.ed-mini.ed-mini-movido .ed-mini-num { background: #f59e0b; }
+.ed-mini.ed-mini-novo .ed-mini-tela { outline: 2px dashed var(--ed-cor); outline-offset: -2px; }
+.ed-arrastando .ed-mini.ed-mini-sel { opacity: 0.45; }
+.ed-mini.ed-alvo-antes::before, .ed-mini.ed-alvo-depois::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: #ec4899;
+}
+.ed-mini.ed-alvo-antes::before { left: -10px; }
+.ed-mini.ed-alvo-depois::after { right: -10px; }
+.ed-mini-tela {
+  position: relative; overflow: hidden; border-radius: 3px; pointer-events: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.ed-mini-reveal.reveal { position: absolute; inset: 0; width: auto; height: auto; overflow: hidden; }
+.ed-mini-reveal.reveal .slides {
+  position: absolute !important; top: 0 !important; left: 0 !important; right: auto !important; bottom: auto !important;
+  margin: 0 !important; transform-origin: 0 0 !important; perspective: none !important; pointer-events: none !important;
+  zoom: 1 !important; inset: 0 auto auto 0 !important;
+}
+.ed-mini-reveal.reveal .slides > section {
+  display: block !important; position: absolute !important; top: 0 !important; left: 0 !important;
+  width: 100% !important; height: 100% !important; transform: none !important;
+  opacity: 1 !important; visibility: visible !important; pointer-events: none !important;
+}
+.ed-mini-reveal .fragment { opacity: 1 !important; visibility: inherit !important; }
+.ed-mini-reveal .fragment:not(.se-shape):not(.ed-forma) { transform: none !important; }
+.ed-mini-embutido {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 60%;
+  background: #d1d5db; color: #4b5563; font: 40px system-ui, sans-serif;
+}
+.ed-mini-rotulo {
+  display: flex; gap: 6px; align-items: baseline; margin-top: 5px; font-size: 12px; color: var(--ed-texto);
+  width: 0; min-width: 100%; overflow: hidden; white-space: nowrap;
+}
+.ed-mini-num {
+  flex: none; background: #6b7280; color: #fff; border-radius: 3px; padding: 0 5px; font-weight: 600; font-size: 11px;
+}
+.ed-mini-titulo { overflow: hidden; text-overflow: ellipsis; }
+.ed-org-info { color: var(--ed-suave); }
+.ed-org-tamanho { width: 110px; }
+
+/* ---- HTML posto como imagem (.html-img) ----------------------
+   As mesmas regras que um filtro de HTML-como-imagem põe na página, para um HTML
+   inserido no editor aparecer certo mesmo antes do primeiro render com um. */
+.reveal .html-img {
+  display: block;
+  container-type: size;
+  aspect-ratio: var(--ar, 1.7778);
+  max-width: none;
+}
+.reveal .html-img:not(.absolute) { position: relative; }
+.reveal .html-img > .html-img-caixa {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100cqw, 100cqh * var(--ar, 1.7778));
+  height: min(100cqh, 100cqw / var(--ar, 1.7778));
+  overflow: hidden;
+}
+.reveal .html-img iframe {
+  position: absolute;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  width: calc(10000% / var(--rw, 100));
+  height: calc(10000% / var(--rh, 100));
+  left: calc(-100% * var(--rx, 0) / var(--rw, 100));
+  top: calc(-100% * var(--ry, 0) / var(--rh, 100));
+}
+/* editando, o clique vai para o elemento (e não para o gráfico) */
+html.ed-editando .reveal .html-img iframe { pointer-events: none; }
+/* na janela de recorte */
+iframe.ed-foto { border: 0; background: #fff; pointer-events: none; }
+
+/* Organizar: cópias e avisos */
+.ed-mini.ed-mini-copia .ed-mini-titulo::after { content: var(--ed-txt-copia, " (copy)"); color: var(--ed-cor-texto); }
+.ed-org-info.ed-org-aviso { color: var(--ed-alerta); font-weight: 600; }
+
+/* Tabela: grade de células */
+.ed-popup.ed-popup-tabela { width: min(920px, calc(100vw - 20px)); }
+.ed-tab-aviso { color: var(--ed-suave); font-size: 12px; line-height: 1.35; }
+.ed-tab-aviso code { font-size: 11px; }
+.ed-tab-ferramentas { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; color: var(--ed-suave); }
+.ed-popup .ed-tab-ferramentas button { font-size: 12px; padding: 2px 8px; }
+.ed-popup .ed-tab-ferramentas button.ed-ativo { background: var(--ed-ativo); border-color: var(--ed-cor); color: var(--ed-cor-texto); }
+.ed-popup .ed-tab-ferramentas button:disabled { opacity: 0.4; cursor: default; }
+.ed-tab-ferramentas .ed-sep { width: 1px; height: 18px; background: var(--ed-borda); margin: 0 4px; }
+.ed-tab-grade { max-height: 50vh; overflow: auto; border: 1px solid var(--ed-borda); border-radius: 4px; background: var(--ed-campo); }
+.ed-tab-grade table { border-collapse: collapse; width: 100%; }
+.ed-tab-grade td { border: 1px solid var(--ed-borda-suave); padding: 0; }
+.ed-tab-grade td.ed-col-foco { background: var(--ed-hover); }
+.ed-popup .ed-tab-grade input {
+  width: 100%; min-width: 70px; box-sizing: border-box; border: 0; border-radius: 0;
+  padding: 4px 6px; font: 13px/1.3 system-ui, sans-serif; background: transparent; color: var(--ed-texto);
+}
+.ed-popup .ed-tab-grade tr.ed-tab-cab input { font-weight: 600; background: var(--ed-fundo-2); }
+.ed-popup .ed-tab-grade input:focus { outline: 2px solid var(--ed-cor); outline-offset: -2px; background: var(--ed-campo); }
+.ed-popup .ed-tab-grade input[readonly] { color: var(--ed-suave); cursor: default; }
+
+/* Tabela do R: escolher no catálogo (opção r-tables-catalog:) */
+.ed-modal-caixa.ed-tabr { width: min(1100px, 94vw); height: min(720px, 90vh); }
+.ed-tabr-corpo { flex: 1; min-height: 0; display: flex; }
+.ed-tabr-esquerda { width: 44%; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-right: 1px solid var(--ed-borda-suave); }
+.ed-tabr-busca { font: inherit; padding: 5px 8px; border: 1px solid var(--ed-borda); border-radius: 5px; background: var(--ed-campo); color: var(--ed-texto); }
+.ed-tabr-lista { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+.ed-modal .ed-tabr-item {
+  display: flex; gap: 8px; align-items: baseline; text-align: left; border: 0; border-radius: 4px;
+  padding: 4px 6px; background: transparent; font-size: 13px; line-height: 1.3;
+}
+.ed-modal .ed-tabr-item:hover { background: var(--ed-fundo-2); }
+.ed-modal .ed-tabr-item.ed-escolhido { background: var(--ed-ativo); }
+.ed-tabr-secao { min-width: 2.6em; font-family: ui-monospace, Consolas, monospace; color: var(--ed-cor-texto); }
+.ed-tabr-nome { flex: 1; }
+.ed-tabr-dim { color: var(--ed-suave); font-size: 11px; white-space: nowrap; }
+.ed-tabr-direita { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px; }
+.ed-tabr-titulo { font-weight: 600; }
+.ed-tabr-chamada { font-size: 12px; color: var(--ed-suave); }
+.ed-tabr-previa { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--ed-borda-suave); border-radius: 4px; background: var(--ed-campo); }
+.ed-tabr-previa table { border-collapse: collapse; font-size: 12px; width: 100%; }
+.ed-tabr-previa th, .ed-tabr-previa td { padding: 3px 6px; border-bottom: 1px solid var(--ed-borda-suave); }
+.ed-tabr-previa th { background: var(--ed-fundo-2); position: sticky; top: 0; }
+.ed-tab-mais td { color: var(--ed-suave); font-style: italic; text-align: center !important; }
+.ed-popup-titulo .ed-tab-origem { font-weight: 400; font-size: 12px; color: var(--ed-suave); margin-left: 6px; }
+.ed-popup label.ed-tab-head { display: inline-flex; gap: 4px; font-size: 12px; }
+.ed-popup label.ed-tab-head input { width: 6em; padding: 2px 5px; font-size: 12px; }
+
+/* ---- menu do + Forma ------------------------------------------------------ */
+.ed-menu {
+  position: fixed; z-index: 2147483003; display: flex; flex-direction: column; gap: 1px; padding: 4px;
+  background: var(--ed-fundo); border: 1px solid var(--ed-borda); border-radius: 8px; box-shadow: var(--ed-sombra);
+}
+.ed-menu button {
+  display: flex; align-items: center; gap: 8px; font: inherit; text-align: left; padding: 4px 10px 4px 6px;
+  border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--ed-texto); cursor: pointer;
+}
+.ed-menu button:hover, .ed-menu button:focus-visible { background: var(--ed-hover); border-color: var(--ed-hover-borda); outline: none; }
+.ed-menu-icone { position: relative; flex: none; width: 22px; height: 16px; color: var(--ed-cor-texto); }
+.ed-icone-retangulo::before { content: ""; position: absolute; inset: 1px 2px; border: 2px solid currentColor; border-radius: 2px; }
+.ed-icone-circulo::before { content: ""; position: absolute; inset: 0 3px; border: 2px solid currentColor; border-radius: 50%; }
+.ed-icone-linha::before, .ed-icone-seta::before { content: ""; position: absolute; left: 1px; right: 1px; top: 7px; height: 2px; background: currentColor; }
+.ed-icone-seta::before { right: 6px; }
+.ed-icone-seta::after {
+  content: ""; position: absolute; right: 0; top: 3px;
+  border-left: 8px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+}
+html:not(.ed-editando) .ed-menu, html.reveal-print .ed-menu { display: none !important; }
+
+/* @slide-editor-shapes-begin ------------------------------------------------
+   SHAPES (+ Shape) — PART OF THE SLIDES, not of the editor interface.
+   These rules apply in edit mode, in the slideshow and in ?print-pdf. They
+   are the single source of truth for how shapes are drawn: when the editor
+   is turned off (slide-editor: false), slide-editor.lua copies exactly this
+   block (from @slide-editor-shapes-begin to @slide-editor-shapes-end) into a
+   minimal <style>, and only if the document uses shapes.
+   In the .qmd a shape is just
+     ::: {.absolute .se-shape .se-rect left=… top=… width=… height=…}
+     :::
+   with .se-rect, .se-circle, .se-line or .se-arrow, plus, when changed,
+   variables in style=:
+     --se-shape-color   stroke (default: the slide's text color)
+     --se-shape-stroke  stroke width (default: 4px)
+     --se-shape-fill    fill of rectangles and circles (default: none)
+   Rotation and opacity are plain CSS in style= (transform: rotate(…); opacity).
+   Backwards compatibility (v0.x): .ed-forma + .ed-retangulo / .ed-circulo /
+   .ed-linha / .ed-seta and --ed-forma-cor / --ed-forma-espessura /
+   --ed-forma-fundo still work; each family's variables also feed the other. */
+/* (.reveal .slide .se-shape.absolute: stronger than Quarto's
+   ".reveal .slide .absolute { display: block }", which comes after this file) */
+.reveal .se-shape, .reveal .slide .se-shape.absolute,
+.reveal .ed-forma, .reveal .slide .ed-forma.absolute {
+  --se-c: var(--se-shape-color, var(--ed-forma-cor, currentColor));
+  --se-w: var(--se-shape-stroke, var(--ed-forma-espessura, 4px));
+  --se-f: var(--se-shape-fill, var(--ed-forma-fundo, transparent));
+  box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.reveal .se-shape:not(.absolute), .reveal .ed-forma:not(.absolute) { position: relative; min-height: 1em; }
+.reveal .se-shape > :first-child, .reveal .ed-forma > :first-child { margin-top: 0; }
+.reveal .se-shape > :last-child, .reveal .ed-forma > :last-child { margin-bottom: 0; }
+.reveal .se-shape.se-rect, .reveal .se-shape.se-circle,
+.reveal .ed-forma.ed-retangulo, .reveal .ed-forma.ed-circulo {
+  border: var(--se-w) solid var(--se-c);
+  background: var(--se-f);
+}
+.reveal .se-shape.se-circle, .reveal .ed-forma.ed-circulo { border-radius: 50%; }
+/* line and arrow: the stroke runs through the middle of the box, end to end
+   (a box taller than the stroke is easier to click; rotate to tilt it) */
+.reveal .se-shape.se-line::before, .reveal .se-shape.se-arrow::before,
+.reveal .ed-forma.ed-linha::before, .reveal .ed-forma.ed-seta::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  height: var(--se-w); transform: translateY(-50%);
+  background: var(--se-c);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.reveal .se-shape.se-arrow::before, .reveal .ed-forma.ed-seta::before { right: calc(var(--se-w) * 3); }
+.reveal .se-shape.se-arrow::after, .reveal .ed-forma.ed-seta::after {
+  content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 0; height: 0;
+  border-left: calc(var(--se-w) * 4 + 6px) solid var(--se-c);
+  border-top: calc(var(--se-w) * 2 + 4px) solid transparent;
+  border-bottom: calc(var(--se-w) * 2 + 4px) solid transparent;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+/* @slide-editor-shapes-end */
