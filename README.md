@@ -36,7 +36,7 @@ JavaScript file and one CSS file.
 ## Installation
 
 ```bash
-quarto add <github-user>/slide-editor
+quarto add gsteiners/slide-editor
 ```
 
 This copies `_extensions/slide-editor/` into your project (Quarto ≥ 1.6).
