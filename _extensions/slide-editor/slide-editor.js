@@ -3499,7 +3499,7 @@
       mostradas.map((l) => "<tr>" + l.map((c, j) => `<td${al(j)}>${Fonte.celulaHtml(c)}</td>`).join("") + "</tr>").join("") +
       (total > mostradas.length ? `<tr class="ed-tab-mais"><td colspan="${it.colunas.length}">${Fonte.escaparHtml(t("rcat.more", { n: total - mostradas.length }))}</td></tr>` : "") +
       "</tbody>";
-    return [...t.childNodes];
+    return [...tab.childNodes];
   }
   function chunkDaTabelaR(it, n, nota) {
     let cod = "```{r}\n" + chamadaTab(it) + " |>\n" + (n ? `  head(${n}) |>\n` : "") +
