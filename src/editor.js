@@ -33,6 +33,8 @@
   const montarChunkTabela = (cod, nomes, alinh) => Fonte.montarChunkTabela(cod, nomes, alinh, CONFIG.funcoesTabelaR);
   const argsDeTab = (cod) => Fonte.argsDeTab(cod, funcaoDadosR());
   const montarHead = (cod, n) => Fonte.montarHead(cod, n, funcaoDadosR());
+  const lerEncadeamento = (cod) => Fonte.lerEncadeamento(cod, funcaoDadosR(), CONFIG.funcoesTabelaR);
+  const lerCasas = (cod) => Fonte.lerCasas(cod, CONFIG.funcoesTabelaR);
   const BRANCO = { rotulo: t("gal.blank"), descricao: t("gal.blank.desc"), detalhe: "", linhas: ["## " + t("gal.blank.title"), ""] };
   let fonte = fonteInicial;
   let linhas = Fonte.linhasDe(fonte);

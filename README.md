@@ -85,7 +85,7 @@ A complete example is in [`example/slides.qmd`](example/slides.qmd)
 | Crop | double-click an image (see [limitations](#known-limitations)) |
 | **+ Shape** | rectangle, circle, line or arrow ([Shapes](#shapes)) |
 | Copy / paste style | Ctrl+Alt+C / Ctrl+Alt+V: colors, border, font, opacity, rotation and visual classes; never position, size, layer or id |
-| **+ Table** | adds a table; double-click any table to edit it cell by cell (paste cells straight from a spreadsheet) |
+| **+ Table** | adds a table; double-click any table to edit it cell by cell (paste cells straight from a spreadsheet); in a [table made by R](#tables-made-by-r), choose columns, order and decimals |
 | **+ Slide** (**N**) | inserts a slide from your templates file ([`templates:`](#configuration-yaml)) or a blank one |
 | **Organize** (**O**) | thumbnails of all slides: drag to reorder, duplicate or delete |
 | Duplicate / Delete | Ctrl+D / Delete (everything selected, one undo step) |
@@ -205,11 +205,28 @@ Viewer "open in browser" button. Opened as a file, render from your editor.
 ## Tables made by R
 
 A chunk that calls one of `r-table-functions` (default `kable`) is linked to
-the table it produces. Double-clicking that table edits the **column titles**
-and **alignment**, written into the chunk's `col.names = c(...)` and
-`align = "lrr"` (added if missing, edited in place otherwise), and a
-**rows** field that adds or removes `head(n)`. The numbers come from your
+the table it produces. Double-clicking that table edits how it is shown, and
+the change goes into the chunk as ordinary R code. The numbers come from your
 data and are never edited here.
+
+| In the window | In the chunk |
+|---|---|
+| column titles | `col.names = c(...)` |
+| alignment | `align = "lrr"` |
+| **decimals** of a column | `digits = 1` or `digits = c(0, 1)` (at most that many places, as `kable` does) |
+| **rows** | `head(n)` |
+| **columns**: show, hide, ◀ move ▶ | `dplyr::select(...)` |
+| **sort by**, ascending or descending | `dplyr::arrange(...)` |
+
+Choosing columns and sorting need the catalog below (that is how the editor
+knows which columns exist) and the dplyr package. They are offered only when
+the chunk just fetches the table and formats it, such as
+`tab("2a") |> head(10) |> kable(...)`: with a `filter()`, a comment or a
+variable in between, the editor cannot tell which columns arrive at the end
+and leaves the code alone. Sorting goes before `head(n)`, so "the first 10
+rows" are the first 10 after sorting, and you can sort by a hidden column.
+If the table is formatted by your own function, it must accept `digits`
+(passing `...` on to `kable` is enough).
 
 With `r-tables-catalog`, the **From R…** button in the table editor replaces
 a markdown table with a chunk built from a catalog that your own R code
@@ -223,8 +240,10 @@ writes, for example on every render:
   "tabelas": [
     { "secao": "2a", "titulo": "Visitors by month", "trecho": null,
       "n_linhas": 12, "colunas": ["month", "visitors"], "alinh": "lr",
-      "linhas": [["January", "1,200"]] }
-  ]
+      "linhas": [["January", "1,200"]],
+      "tipos": ["texto", "inteiro"], "valores": [null, [1200]] }
+  ],
+  "decimal": ".", "milhar": ",", "na": "NA", "locale": "en"
 }
 ```
 
@@ -232,7 +251,18 @@ writes, for example on every render:
   `head(n)` goes right after it. The chunk becomes
   `tab("2a") |> kable(align = "lr", escape = FALSE)`.
 - `funcao_tabela`: the function that formats it (default: the first of `r-table-functions`).
-- `linhas`: up to ~30 rows for the preview; `n_linhas` is the total.
+- `linhas`: the first rows, formatted, for the preview; `n_linhas` is the
+  total. Send all rows of small tables (up to 200, say): the preview can only
+  sort a table it has in full.
+- Optional, so the preview shows new decimals and order before rendering:
+  - `tipos`: one per column: `numero` (with decimals), `inteiro`, `ano` (no
+    thousands separator), `porcento` (text such as `"41%"`, sorted by its
+    number), `texto`, `fator`, `data` or `logico`;
+  - `valores`: per column, the raw numbers of `linhas` (or a factor's integer
+    codes), `null` for the others;
+  - `decimal`, `milhar`, `na`: how your function writes numbers and `NA`;
+  - `locale`: used in `arrange(..., .locale = )` for text columns (needs the
+    stringi package; without it, dplyr sorts "Á" after "Z").
 - `origem` (or `rds`): only shown in the dialog.
 
 ## Safety: how your `.qmd` is written

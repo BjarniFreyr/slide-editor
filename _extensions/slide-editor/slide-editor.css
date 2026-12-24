@@ -505,8 +505,18 @@ iframe.ed-foto { border: 0; background: #fff; pointer-events: none; }
 .ed-tabr-previa th { background: var(--ed-fundo-2); position: sticky; top: 0; }
 .ed-tab-mais td { color: var(--ed-suave); font-style: italic; text-align: center !important; }
 .ed-popup-titulo .ed-tab-origem { font-weight: 400; font-size: 12px; color: var(--ed-suave); margin-left: 6px; }
-.ed-popup label.ed-tab-head { display: inline-flex; gap: 4px; font-size: 12px; }
-.ed-popup label.ed-tab-head input { width: 6em; padding: 2px 5px; font-size: 12px; }
+.ed-popup label.ed-tab-head, .ed-popup label.ed-tab-casas, .ed-popup label.ed-tab-ordem { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.ed-popup label.ed-tab-head input, .ed-popup label.ed-tab-casas input { width: 6em; padding: 2px 5px; font-size: 12px; }
+.ed-popup label.ed-tab-casas input:disabled { opacity: 0.4; }
+.ed-popup label.ed-tab-ordem select {
+  font: inherit; font-size: 12px; max-width: 13em; padding: 2px 4px;
+  border: 1px solid var(--ed-borda); border-radius: 4px; background: var(--ed-campo); color: var(--ed-texto);
+}
+.ed-tab-colunas { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; color: var(--ed-suave); max-height: 6.5em; overflow: auto; }
+.ed-popup .ed-tab-colunas button { font-size: 12px; padding: 1px 8px; border-radius: 10px; opacity: 0.6; text-decoration: line-through; }
+.ed-popup .ed-tab-colunas button.ed-ativo { background: var(--ed-ativo); border-color: var(--ed-cor); color: var(--ed-cor-texto); opacity: 1; text-decoration: none; }
+.ed-popup .ed-tab-parcial { color: var(--ed-alerta); }
+.ed-popup [hidden] { display: none; }
 
 /* ---- menu do + Forma ------------------------------------------------------ */
 .ed-menu {

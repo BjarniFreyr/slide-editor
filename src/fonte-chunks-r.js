@@ -27,7 +27,7 @@
       let nivel = 0;
       for (let k = i; k < cod.length; k++) {
         const c = cod[k];
-        if (c === '"' || c === "'") {
+        if (c === '"' || c === "'" || c === "`") {
           k++;
           while (k < cod.length && cod[k] !== c) { if (cod[k] === "\\") k++; k++; }
           continue;
@@ -38,7 +38,7 @@
       return -1;
     }
     function lerChunkTabela(cod, funcoes) {
-      const res = { chamada: reChamada(funcoes).test(cod), nomes: null, nomesLiterais: false, trechoNomes: null, alinh: null, alinhFixo: false };
+      const res = { chamada: reChamada(funcoes).test(cod), nomes: null, nomesLiterais: false, nomesFixos: false, trechoNomes: null, alinh: null, alinhFixo: false };
       const m = /col\.names\s*=\s*c\s*\(/.exec(cod);
       if (m) {
         const a = m.index + m[0].length - 1, b = fechaParentese(cod, a);
@@ -49,6 +49,8 @@
           res.trechoNomes = { a, b };
         }
       }
+      // col.names = uma variável: os títulos ficam como estão
+      res.nomesFixos = !res.trechoNomes && /\bcol\.names\s*=/.test(cod);
       const al = RE_ALINH_R.exec(cod);
       if (al) res.alinh = al[2];
       // align = c("l", "r") ou uma variável: o alinhamento fica como está

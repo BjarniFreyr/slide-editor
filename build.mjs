@@ -39,6 +39,7 @@ const PARTES = [
   // 1. Fonte: the .qmd text, no browser (tested in Node)
   "fonte.js",
   "fonte-chunks-r.js",
+  "fonte-tabelas-r.js",
   "fonte-alinhar.js",
   "fonte-formas.js",
   "fonte-exportar.js",

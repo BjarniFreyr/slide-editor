@@ -133,6 +133,8 @@
       interface theme (Auto, Light, Dark); slides do not change.</p>
       <p>Each slide starts at a <code>#</code> or <code>##</code> heading or at a lone <code>---</code> line
       surrounded by blank lines (an untitled slide); Organize, + Slide and Duplicate work with all three.</p>
+      <p>Double-click a table made by R to choose its columns and their order, sort the rows and set the decimals;
+      the numbers always come from the data.</p>
       <p>If saving fails (a locked file, for example), nothing is lost: the changes stay pending
       and you can try again. Rejected changes are shown in a list and also stay pending.</p>`,
         `<p>Só elementos com <code>.absolute</code> podem ser arrastados, alinhados e distribuídos; os outros seguem o fluxo do slide (use <b>Soltar</b>).
@@ -143,6 +145,8 @@
       do editor (Auto, Claro, Escuro); os slides não mudam.</p>
       <p>Cada slide começa num título <code>#</code> ou <code>##</code> ou numa linha <code>---</code> sozinha,
       com linhas em branco em volta (slide sem título); Organizar, + Slide e Duplicar funcionam com os três.</p>
+      <p>Dois cliques numa tabela feita pelo R: escolha as colunas e a ordem delas, ordene as linhas e defina as casas
+      decimais; os números vêm sempre dos dados.</p>
       <p>Se a gravação falhar (arquivo bloqueado, por exemplo), nada se perde: as alterações continuam pendentes
       e dá para tentar de novo. Alterações recusadas aparecem numa lista e também continuam pendentes.</p>`,
       ],
@@ -353,7 +357,25 @@
       // ---- tabela ---------------------------------------------------------------------
       "tab.title": ["Table", "Tabela"],
       "tab.title.r": ["Table made by R", "Tabela feita pelo R"],
-      "tab.r-note": ["The numbers come from the data (the R chunk): to change them, change the script. Here you change the column titles and the alignment, which go into the chunk's <code>col.names</code> and <code>align</code>.", "Os números vêm dos dados (o chunk do R): para mudá-los, mude o script. Aqui você muda os títulos das colunas e o alinhamento, que vão para o <code>col.names</code> e o <code>align</code> do chunk."],
+      "tab.r-note": ["The numbers come from the data (the R chunk): to change them, change the script. Here you change how the table is shown (titles, alignment, decimals, columns, order), and the chunk's code is updated.", "Os números vêm dos dados (o chunk do R): para mudá-los, mude o script. Aqui você muda como a tabela aparece (títulos, alinhamento, casas decimais, colunas, ordem), e o código do chunk acompanha."],
+      "tab.tool.col-esq": ["◀ move", "◀ mover"],
+      "tab.tool.col-esq.tip": ["Move this column to the left", "Mover esta coluna para a esquerda"],
+      "tab.tool.col-dir": ["move ▶", "mover ▶"],
+      "tab.tool.col-dir.tip": ["Move this column to the right", "Mover esta coluna para a direita"],
+      "tab.digits": ["decimals:", "casas:"],
+      "tab.digits.tip": ["Decimal places of this column, at most (digits= in the chunk). Empty: as in the data. Only for columns of numbers with decimals.", "Casas decimais desta coluna, no máximo (digits= no chunk). Vazio: como vem dos dados. Só vale para colunas de números com decimais."],
+      "tab.digits.auto": ["auto", "auto"],
+      "tab.columns": ["columns:", "colunas:"],
+      "tab.columns.tip": ["Click to show or hide a column of the table", "Clique para mostrar ou esconder uma coluna da tabela"],
+      "tab.no-columns": ["To choose columns and sort, the table must be in the catalog and the chunk must only fetch it and format it (no filter, mutate, comments or variables in between).", "Para escolher colunas e ordenar, a tabela precisa estar no catálogo e o chunk só pode buscá-la e formatá-la (sem filter, mutate, comentários ou variáveis no meio)."],
+      "tab.sort": ["sort by:", "ordenar por:"],
+      "tab.sort.tip": ["Sort the rows by a column, even a hidden one. With a number of rows, sorting comes first.", "Ordenar as linhas por uma coluna, mesmo escondida. Com um número de linhas, a ordem vem antes."],
+      "tab.sort.none": ["(as in the data)", "(como nos dados)"],
+      "tab.sort.asc": ["↑ ascending", "↑ crescente"],
+      "tab.sort.desc": ["↓ descending", "↓ decrescente"],
+      "tab.tool.sentido": ["↑ ascending", "↑ crescente"],
+      "tab.tool.sentido.tip": ["Switch between ascending and descending", "Trocar entre crescente e decrescente"],
+      "tab.partial": ["This preview does not show everything yet: the new order or decimals appear after rendering.", "Esta prévia ainda não mostra tudo: a nova ordem ou as casas decimais aparecem depois de renderizar."],
       "tab.tool.linha-antes": ["+ row above", "+ linha acima"],
       "tab.tool.linha-antes.tip": ["Row above the current cell", "Linha acima da célula atual"],
       "tab.tool.linha-depois": ["+ row below", "+ linha abaixo"],

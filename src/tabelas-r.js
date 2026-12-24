@@ -6,7 +6,11 @@
   //     "funcao": "tab",              função que busca a tabela (padrão: tab)
   //     "funcao_tabela": "kable",     função que a formata (padrão: a 1.ª de funcoes-tabela-r)
   //     "tabelas": [{ "secao", "titulo", "trecho", "n_linhas", "colunas",
-  //                   "alinh", "linhas" }] }
+  //                   "alinh", "linhas",
+  //                   "tipos", "valores" }],   opcionais: para a prévia das casas e da ordem
+  //     "decimal": ",", "milhar": ".", "na": "—",   como os números são escritos
+  //     "locale": "pt" }              arrange(.locale =) das colunas de texto
+  // (tipos e valores: ver Fonte.aplicarEncadeamento)
   // O chunk gerado é  funcao("secao"[, "trecho"]) |> funcao_tabela(align = ...).
   // Uma tabela do R acrescentada aqui fica no registro como o chunk inteiro
   // (```{r} ... ```), seguido, se for o caso, da nota [...]{.fonte}. Enquanto
@@ -14,6 +18,7 @@
   const CATALOGO_R = CONFIG.catalogoTabelas;
   async function lerCatalogoR(avisar) {
     if (E.catalogoR) return E.catalogoR;
+    E.catalogoTentado = true;
     if (!CATALOGO_R) {
       if (avisar) mensagem(t("rcat.none"), "erro");
       return null;
@@ -46,6 +51,8 @@
   }
   // kable põe à esquerda o que não é número no R ("41%", por exemplo)
   const pareceNumero = (c) => /^[-+−]?[\d.,]+\s*%?$|^[—–-]?$/.test(String(c).trim());
+  // tipo de uma coluna do catálogo; sem `tipos`, pelo alinhamento
+  const tipoDaColuna = (it, j) => (it.tipos ? it.tipos[j] : it.alinh[j] === "r" ? "numero" : "texto");
   function alinhSugerido(it) {
     return [...it.alinh].map((a, j) => (a === "l" && it.linhas.length &&
       it.linhas.every((l) => pareceNumero(l[j])) && it.linhas.some((l) => /\d/.test(l[j])) ? "r" : a)).join("");

@@ -10,6 +10,8 @@
       lerTabela, montarTabela, tabelaHtml, celulaHtml,
       RE_CHUNK_R, ehChunk, depoisDoChunk, RE_LITERAL_R, lerLiteralR, literalR, fechaParentese,
       lerChunkTabela, inserirArgumento, montarChunkTabela, argsDeTab, lerHead, montarHead,
+      nomeR, lerNomeR, argumentosR, lerEncadeamento, montarEncadeamento, CASAS_PADRAO_R, lerCasas, montarCasas,
+      arredondarR, formatarColunaR, temCasas, aplicarEncadeamento, celulasColadas,
       FUNCOES_TABELA_R, FUNCAO_DADOS_R, reChamada,
       MODOS_ALINHAR, caixaEnvolvente, alinhar, distribuir, igualarTamanho,
       FORMAS, CLASSE_FORMA, CLASSE_FORMA_ANTIGA, nomeForma, TAMANHO_FORMA, VAR_FORMA, VAR_FORMA_ANTIGA,

@@ -152,6 +152,8 @@
       interface theme (Auto, Light, Dark); slides do not change.</p>
       <p>Each slide starts at a <code>#</code> or <code>##</code> heading or at a lone <code>---</code> line
       surrounded by blank lines (an untitled slide); Organize, + Slide and Duplicate work with all three.</p>
+      <p>Double-click a table made by R to choose its columns and their order, sort the rows and set the decimals;
+      the numbers always come from the data.</p>
       <p>If saving fails (a locked file, for example), nothing is lost: the changes stay pending
       and you can try again. Rejected changes are shown in a list and also stay pending.</p>`,
         `<p>Só elementos com <code>.absolute</code> podem ser arrastados, alinhados e distribuídos; os outros seguem o fluxo do slide (use <b>Soltar</b>).
@@ -162,6 +164,8 @@
       do editor (Auto, Claro, Escuro); os slides não mudam.</p>
       <p>Cada slide começa num título <code>#</code> ou <code>##</code> ou numa linha <code>---</code> sozinha,
       com linhas em branco em volta (slide sem título); Organizar, + Slide e Duplicar funcionam com os três.</p>
+      <p>Dois cliques numa tabela feita pelo R: escolha as colunas e a ordem delas, ordene as linhas e defina as casas
+      decimais; os números vêm sempre dos dados.</p>
       <p>Se a gravação falhar (arquivo bloqueado, por exemplo), nada se perde: as alterações continuam pendentes
       e dá para tentar de novo. Alterações recusadas aparecem numa lista e também continuam pendentes.</p>`,
       ],
@@ -372,7 +376,25 @@
       // ---- tabela ---------------------------------------------------------------------
       "tab.title": ["Table", "Tabela"],
       "tab.title.r": ["Table made by R", "Tabela feita pelo R"],
-      "tab.r-note": ["The numbers come from the data (the R chunk): to change them, change the script. Here you change the column titles and the alignment, which go into the chunk's <code>col.names</code> and <code>align</code>.", "Os números vêm dos dados (o chunk do R): para mudá-los, mude o script. Aqui você muda os títulos das colunas e o alinhamento, que vão para o <code>col.names</code> e o <code>align</code> do chunk."],
+      "tab.r-note": ["The numbers come from the data (the R chunk): to change them, change the script. Here you change how the table is shown (titles, alignment, decimals, columns, order), and the chunk's code is updated.", "Os números vêm dos dados (o chunk do R): para mudá-los, mude o script. Aqui você muda como a tabela aparece (títulos, alinhamento, casas decimais, colunas, ordem), e o código do chunk acompanha."],
+      "tab.tool.col-esq": ["◀ move", "◀ mover"],
+      "tab.tool.col-esq.tip": ["Move this column to the left", "Mover esta coluna para a esquerda"],
+      "tab.tool.col-dir": ["move ▶", "mover ▶"],
+      "tab.tool.col-dir.tip": ["Move this column to the right", "Mover esta coluna para a direita"],
+      "tab.digits": ["decimals:", "casas:"],
+      "tab.digits.tip": ["Decimal places of this column, at most (digits= in the chunk). Empty: as in the data. Only for columns of numbers with decimals.", "Casas decimais desta coluna, no máximo (digits= no chunk). Vazio: como vem dos dados. Só vale para colunas de números com decimais."],
+      "tab.digits.auto": ["auto", "auto"],
+      "tab.columns": ["columns:", "colunas:"],
+      "tab.columns.tip": ["Click to show or hide a column of the table", "Clique para mostrar ou esconder uma coluna da tabela"],
+      "tab.no-columns": ["To choose columns and sort, the table must be in the catalog and the chunk must only fetch it and format it (no filter, mutate, comments or variables in between).", "Para escolher colunas e ordenar, a tabela precisa estar no catálogo e o chunk só pode buscá-la e formatá-la (sem filter, mutate, comentários ou variáveis no meio)."],
+      "tab.sort": ["sort by:", "ordenar por:"],
+      "tab.sort.tip": ["Sort the rows by a column, even a hidden one. With a number of rows, sorting comes first.", "Ordenar as linhas por uma coluna, mesmo escondida. Com um número de linhas, a ordem vem antes."],
+      "tab.sort.none": ["(as in the data)", "(como nos dados)"],
+      "tab.sort.asc": ["↑ ascending", "↑ crescente"],
+      "tab.sort.desc": ["↓ descending", "↓ decrescente"],
+      "tab.tool.sentido": ["↑ ascending", "↑ crescente"],
+      "tab.tool.sentido.tip": ["Switch between ascending and descending", "Trocar entre crescente e decrescente"],
+      "tab.partial": ["This preview does not show everything yet: the new order or decimals appear after rendering.", "Esta prévia ainda não mostra tudo: a nova ordem ou as casas decimais aparecem depois de renderizar."],
       "tab.tool.linha-antes": ["+ row above", "+ linha acima"],
       "tab.tool.linha-antes.tip": ["Row above the current cell", "Linha acima da célula atual"],
       "tab.tool.linha-depois": ["+ row below", "+ linha abaixo"],
@@ -1284,7 +1306,7 @@
       let nivel = 0;
       for (let k = i; k < cod.length; k++) {
         const c = cod[k];
-        if (c === '"' || c === "'") {
+        if (c === '"' || c === "'" || c === "`") {
           k++;
           while (k < cod.length && cod[k] !== c) { if (cod[k] === "\\") k++; k++; }
           continue;
@@ -1295,7 +1317,7 @@
       return -1;
     }
     function lerChunkTabela(cod, funcoes) {
-      const res = { chamada: reChamada(funcoes).test(cod), nomes: null, nomesLiterais: false, trechoNomes: null, alinh: null, alinhFixo: false };
+      const res = { chamada: reChamada(funcoes).test(cod), nomes: null, nomesLiterais: false, nomesFixos: false, trechoNomes: null, alinh: null, alinhFixo: false };
       const m = /col\.names\s*=\s*c\s*\(/.exec(cod);
       if (m) {
         const a = m.index + m[0].length - 1, b = fechaParentese(cod, a);
@@ -1306,6 +1328,8 @@
           res.trechoNomes = { a, b };
         }
       }
+      // col.names = uma variável: os títulos ficam como estão
+      res.nomesFixos = !res.trechoNomes && /\bcol\.names\s*=/.test(cod);
       const al = RE_ALINH_R.exec(cod);
       if (al) res.alinh = al[2];
       // align = c("l", "r") ou uma variável: o alinhamento fica como está
@@ -1363,6 +1387,253 @@
       if (!n) return cod;
       const ins = x.b + 1 + p[0].length;
       return cod.slice(0, ins) + `head(${n}) |>` + (p[1] ? "\n" + p[2] : " ") + cod.slice(ins);
+    }
+  // [src/fonte-tabelas-r.js] Fonte: colunas, ordem e casas decimais das tabelas do R (o encadeamento do chunk e a prévia a partir do catálogo). Sem DOM.
+    // ---- o encadeamento do chunk ----------------------------------------------
+    //   tab("2a") |>
+    //     dplyr::arrange(dplyr::desc(n)) |>      ordem das linhas
+    //     head(10) |>                            quantas linhas
+    //     dplyr::select(livro, n) |>             colunas, na ordem
+    //     kable(digits = c(0, 1))                casas decimais (até)
+    // O editor só mexe quando reconhece TODOS os passos entre a função de dados
+    // e a que faz a tabela; com um filter(), um mutate() ou um comentário no
+    // meio, não dá para saber que colunas chegam ao fim, e o código fica como está.
+    const RESERVADAS_R = new Set(["if", "else", "repeat", "while", "function", "for", "next", "break",
+      "TRUE", "FALSE", "NULL", "Inf", "NaN", "NA", "NA_integer_", "NA_real_", "NA_character_", "in"]);
+    const RE_NOME_R = "(?:`(?:[^`\\\\]|\\\\.)+`|(?:[\\p{L}]|\\.(?!\\d))[\\p{L}\\p{N}._]*)";
+    // nome de coluna como se escreve no R: livro, `0–2`, `Capitania do Porto`
+    const nomeR = (n) => (/^(?:[A-Za-z]|\.(?![0-9]))[A-Za-z0-9._]*$/.test(n) && !RESERVADAS_R.has(n) ? n
+      : "`" + String(n).replace(/\\/g, "\\\\").replace(/`/g, "\\`") + "`");
+    function lerNomeR(txt) {
+      const s = String(txt).trim();
+      if (!new RegExp(`^${RE_NOME_R}$`, "u").test(s)) return null;
+      return s[0] === "`" ? s.slice(1, -1).replace(/\\(.)/g, "$1") : (RESERVADAS_R.has(s) ? null : s);
+    }
+
+    // os argumentos entre os parênteses `a` e `b`: [{ nome, valor, ini, fim }]
+    // (posições no código; nome null: argumento sem nome)
+    function argumentosR(cod, a, b) {
+      const out = [];
+      let nivel = 0, ini = a + 1;
+      const fechar = (fim) => {
+        const bruto = cod.slice(ini, fim);
+        if (bruto.trim()) {
+          const m = /^\s*([\p{L}.][\p{L}\p{N}._]*)\s*=(?!=)\s*/u.exec(bruto);
+          out.push({ nome: m ? m[1] : null, valor: bruto.slice(m ? m[0].length : 0).trim(), ini, fim });
+        }
+        ini = fim + 1;
+      };
+      for (let k = a + 1; k < b; k++) {
+        const c = cod[k];
+        if (c === '"' || c === "'" || c === "`") {
+          k++;
+          while (k < b && cod[k] !== c) { if (cod[k] === "\\") k++; k++; }
+        } else if ("([{".includes(c)) nivel++;
+        else if (")]}".includes(c)) nivel--;
+        else if (c === "," && nivel === 0) fechar(k);
+      }
+      fechar(b);
+      return out;
+    }
+
+    // ---- arrange(): uma coluna só, crescente ou decrescente ---------------------
+    // Porcentagem guardada como texto ("41%") é ordenada pelo número:
+    //   arrange(desc(as.numeric(sub("%", "", prop))))
+    // e texto, com o locale do catálogo (sem ele, o dplyr põe "Á" depois do "Z").
+    function lerOrdemR(args) {
+      const soltos = args.filter((x) => x.nome === null), nomeados = args.filter((x) => x.nome !== null);
+      if (soltos.length !== 1 || nomeados.some((x) => x.nome !== ".locale")) return null;
+      let v = soltos[0].valor, desc = false;
+      const d = /^(?:dplyr::)?desc\s*\(([\s\S]*)\)$/.exec(v);
+      if (d) { desc = true; v = d[1].trim(); }
+      const p = /^as\.numeric\s*\(\s*sub\s*\(\s*"%"\s*,\s*""\s*,([\s\S]*)\)\s*\)$/.exec(v);
+      const coluna = lerNomeR(p ? p[1] : v);
+      return coluna === null ? null : { coluna, desc };
+    }
+    // ordem: { coluna, desc, tipo } (tipo da coluna no catálogo)
+    function escreverOrdemR(ordem, locale) {
+      let x = nomeR(ordem.coluna);
+      if (ordem.tipo === "porcento") x = `as.numeric(sub("%", "", ${x}))`;
+      if (ordem.desc) x = `dplyr::desc(${x})`;
+      return `dplyr::arrange(${x}${ordem.tipo === "texto" && locale ? `, .locale = ${literalR(locale)}` : ""})`;
+    }
+
+    // Lê o encadeamento. null: não reconhece tudo. Senão:
+    //   { fimDados, passos: [{ tipo, ini, fim, n | colunas | ordem }], tabela: { ini, a, b } }
+    // (`ini` de um passo é onde começa o " |> " que o liga ao anterior)
+    function lerEncadeamento(cod, funcaoDados, funcoes) {
+      const x = argsDeTab(cod, funcaoDados);
+      if (!x) return null;
+      const lista = (Array.isArray(funcoes) && funcoes.length ? funcoes : FUNCOES_TABELA_R);
+      const passos = [], vistos = new Set();
+      let p = x.b + 1;
+      for (;;) {
+        const m = /^\s*(?:\|>|%>%)\s*(?:([\p{L}\p{N}._]+)::)?([\p{L}.][\p{L}\p{N}._]*)\s*\(/u.exec(cod.slice(p));
+        if (!m) return null;
+        const a = p + m[0].length - 1, b = fechaParentese(cod, a);
+        if (b < 0) return null;
+        if (lista.includes(m[2])) return { fimDados: x.b + 1, passos, tabela: { ini: p, a, b } };
+        const args = argumentosR(cod, a, b), passo = { tipo: m[2], ini: p, fim: b + 1 };
+        if (vistos.has(m[2])) return null;
+        vistos.add(m[2]);
+        if (m[2] === "head") {
+          if (args.length !== 1 || (args[0].nome !== null && args[0].nome !== "n") || !/^\d+L?$/.test(args[0].valor)) return null;
+          passo.n = parseInt(args[0].valor, 10);
+        } else if (m[2] === "select") {
+          passo.colunas = args.map((y) => (y.nome === null ? lerNomeR(y.valor) : null));
+          if (!passo.colunas.length || passo.colunas.includes(null) || new Set(passo.colunas).size !== passo.colunas.length) return null;
+        } else if (m[2] === "arrange") {
+          passo.ordem = lerOrdemR(args);
+          if (!passo.ordem) return null;
+        } else return null;
+        passos.push(passo);
+        p = b + 1;
+      }
+    }
+    // Muda os passos pedidos; o resto do código fica igual. Em `quer`, uma
+    // chave ausente não mexe; null tira o passo:
+    //   { ordem: {coluna, desc, tipo}, n: 10, colunas: ["livro", "n"], locale }
+    // Um passo mudado vai para o lugar canônico (arrange, head, select): assim
+    // dá para ordenar por uma coluna escondida e o head() pega as primeiras
+    // linhas já ordenadas.
+    function montarEncadeamento(cod, quer, funcaoDados, funcoes) {
+      const ler = (c) => lerEncadeamento(c, funcaoDados, funcoes);
+      if (!ler(cod)) return null;
+      let out = cod;
+      const por = (tipo, texto) => {
+        let e = ler(out);
+        const velho = e.passos.find((s) => s.tipo === tipo);
+        if (velho) { out = out.slice(0, velho.ini) + out.slice(velho.fim); e = ler(out); }
+        if (texto === null) return;
+        const arr = e.passos.find((s) => s.tipo === "arrange");
+        const pos = tipo === "arrange" ? e.fimDados : tipo === "head" ? (arr ? arr.fim : e.fimDados) : e.tabela.ini;
+        // a mesma ligação (quebra de linha e recuo) do passo que vem depois
+        const liga = /^\s*(?:\|>|%>%)\s*/.exec(out.slice(pos))[0];
+        out = out.slice(0, pos) + liga + texto + out.slice(pos);
+      };
+      if (quer.colunas !== undefined) por("select", quer.colunas && `dplyr::select(${quer.colunas.map(nomeR).join(", ")})`);
+      if (quer.n !== undefined) por("head", quer.n ? `head(${quer.n})` : null);
+      if (quer.ordem !== undefined) por("arrange", quer.ordem && escreverOrdemR(quer.ordem, quer.locale));
+      return out;
+    }
+
+    // ---- digits = 1 ou digits = c(0, 1): casas decimais, até tantas ------------
+    const CASAS_PADRAO_R = 7; // getOption("digits"): sem digits=, o kable arredonda para 7
+    function argDigits(cod, funcoes) {
+      const m = reChamada(funcoes).exec(cod);
+      if (!m) return null;
+      const a = m.index + m[0].length - 1, b = fechaParentese(cod, a);
+      if (b < 0) return null;
+      const args = argumentosR(cod, a, b), k = args.findIndex((x) => x.nome === "digits");
+      return { a, b, args, k };
+    }
+    // { casas: [1] | [0, 1, ...] | null (não há), fixo: há, mas não são só números }
+    function lerCasas(cod, funcoes) {
+      const x = argDigits(cod, funcoes);
+      if (!x || x.k < 0) return { casas: null, fixo: false };
+      const m = /^(?:c\s*\(([\d\sL,]*)\)|(\d+)L?)$/.exec(x.args[x.k].valor);
+      const casas = m ? (m[2] !== undefined ? [m[2]] : m[1].split(",")).map((s) => parseInt(s, 10)) : [];
+      return casas.length && casas.every(Number.isFinite) ? { casas, fixo: false } : { casas: null, fixo: true };
+    }
+    // casas: uma por coluna que aparece; null tira o digits=
+    function montarCasas(cod, casas, funcoes) {
+      const x = argDigits(cod, funcoes);
+      if (!x) return cod;
+      const txt = casas && casas.length
+        ? "digits = " + (casas.every((c) => c === casas[0]) ? String(casas[0]) : `c(${casas.join(", ")})`) : null;
+      if (x.k < 0) return txt ? inserirArgumento(cod, txt, funcoes) : cod;
+      const arg = x.args[x.k];
+      if (txt) {
+        const bruto = cod.slice(arg.ini, arg.fim);
+        return cod.slice(0, arg.ini) + /^\s*/.exec(bruto)[0] + txt + /\s*$/.exec(bruto)[0] + cod.slice(arg.fim);
+      }
+      // tira também uma das vírgulas (a de antes ou, no primeiro, a de depois)
+      if (x.k > 0) return cod.slice(0, arg.ini - 1) + cod.slice(arg.fim);
+      if (cod[arg.fim] === ",") return cod.slice(0, arg.ini) + cod.slice(arg.fim + 1).replace(/^\s+/, "");
+      return cod.slice(0, arg.ini) + cod.slice(arg.fim);
+    }
+
+    // ---- a prévia: o que o R faria com esses passos ------------------------------
+    // Catálogo (campos opcionais; sem eles a prévia espera o próximo render):
+    //   tabela.tipos    por coluna: numero, inteiro, ano, texto, porcento, fator, data, logico
+    //   tabela.valores  por coluna: os números crus (ou o código do fator); null nas outras
+    //   catalogo.decimal, .milhar, .na, .locale
+    // round() do R (>= 4.0): dos dois candidatos com essas casas, o mais perto;
+    // no empate, o de último algarismo par (12,5 → 12)
+    function arredondarR(v, casas) {
+      const x = Math.abs(v), f = 10 ** casas, i = Math.floor(x * f);
+      const baixo = i / f, cima = Math.ceil(x * f) / f;
+      const db = x - baixo, dc = cima - x;
+      const r = db < dc || (db === dc && i % 2 === 0) ? baixo : cima;
+      return v < 0 && r ? -r : r;
+    }
+    const casasDe = (v) => { const m = /\.(\d+)$/.exec(Number(v.toPrecision(7)).toFixed(12).replace(/0+$/, "")); return m ? m[1].length : 0; };
+    // uma coluna de números como o kable a escreve: todas as células com as
+    // casas de que a mais longa precisa (até 7 algarismos significativos)
+    function formatarColunaR(valores, casas, marcas = {}) {
+      const arred = valores.map((v) => (v === null ? null : arredondarR(v, casas)));
+      const n = Math.max(0, ...arred.filter((v) => v !== null).map(casasDe));
+      return arred.map((v) => {
+        if (v === null) return marcas.na !== undefined ? marcas.na : "NA";
+        const [int, dec] = Math.abs(v).toFixed(n).split(".");
+        return (v < 0 ? "-" : "") + (marcas.milhar ? int.replace(/\B(?=(\d{3})+$)/g, marcas.milhar) : int) + (dec ? (marcas.decimal || ".") + dec : "");
+      });
+    }
+    const temCasas = (tipo) => tipo === "numero" || tipo === "ano";
+    // A tabela do catálogo com a ordem, as linhas, as colunas e as casas do
+    // código. → outra tabela no mesmo formato, com `indices` (as colunas de
+    // origem) e `parcial` (algo só aparece certo depois de renderizar).
+    function aplicarEncadeamento(it, passos, casas, cat = {}) {
+      let linhas = it.linhas.map((_, i) => i), total = it.n_linhas, parcial = false;
+      let indices = it.colunas.map((_, j) => j);
+      const tipos = it.tipos || [], valores = it.valores || [];
+      for (const p of passos) {
+        if (p.tipo === "head") { total = Math.min(total, p.n); linhas = linhas.slice(0, p.n); }
+        else if (p.tipo === "select") {
+          indices = p.colunas.map((c) => it.colunas.indexOf(c));
+          if (indices.includes(-1)) return null;
+        } else if (p.tipo === "arrange") {
+          const j = it.colunas.indexOf(p.ordem.coluna);
+          if (j < 0) return null;
+          // sem os tipos ou sem todas as linhas, não dá para saber a ordem
+          if (!it.tipos || linhas.length < total) { parcial = true; continue; }
+          const cel = (i) => it.linhas[i][j];
+          const chave = valores[j] ? (i) => valores[j][i] : tipos[j] === "porcento"
+            ? (i) => (/\d/.test(cel(i)) ? parseFloat(cel(i)) : null)
+            : (i) => (cel(i) === cat.na ? null : cel(i));
+          const comparar = (x, y) => (typeof x === "string" ? (cat.locale && tipos[j] === "texto" ? x.localeCompare(y, cat.locale) : x < y ? -1 : x > y ? 1 : 0) : x - y);
+          const s = p.ordem.desc ? -1 : 1;
+          linhas = linhas.slice().sort((a, b) => {
+            const x = chave(a), y = chave(b);
+            if (x === null || y === null) return (x === null) - (y === null); // NA no fim, sempre
+            return s * comparar(x, y);
+          });
+        }
+      }
+      const cols = indices.map((j, k) => {
+        const casa = casas ? casas[k % casas.length] : CASAS_PADRAO_R;
+        if (valores[j] && ["numero", "inteiro", "ano"].includes(tipos[j])) {
+          return formatarColunaR(linhas.map((i) => valores[j][i]), casa, tipos[j] === "ano" ? Object.assign({}, cat, { milhar: "" }) : cat);
+        }
+        if (casas && !it.tipos) parcial = true;
+        return linhas.map((i) => it.linhas[i][j]);
+      });
+      return Object.assign({}, it, {
+        indices, parcial, n_linhas: total,
+        colunas: indices.map((j) => it.colunas[j]),
+        alinh: indices.map((j) => it.alinh[j] || "l").join(""),
+        tipos: it.tipos ? indices.map((j) => tipos[j]) : undefined,
+        valores: undefined,
+        linhas: linhas.map((_, i) => cols.map((c) => c[i])),
+      });
+    }
+
+    // ---- colar células (Excel, LibreOffice) ---------------------------------------
+    // a matriz de células do texto colado, ou null se é um texto comum (sem
+    // tabulação nem quebra de linha), que deve entrar onde está o cursor
+    function celulasColadas(txt) {
+      const limpo = String(txt || "").replace(/\r/g, "").replace(/\n$/, "");
+      return /[\t\n]/.test(limpo) ? limpo.split("\n").map((l) => l.split("\t")) : null;
     }
     // [src/fonte-alinhar.js] Fonte: alinhar, distribuir e igualar tamanho (contas puras, sem DOM).
     // ---- alinhar, distribuir, igualar tamanho -------------------------------
@@ -1603,6 +1874,8 @@
       lerTabela, montarTabela, tabelaHtml, celulaHtml,
       RE_CHUNK_R, ehChunk, depoisDoChunk, RE_LITERAL_R, lerLiteralR, literalR, fechaParentese,
       lerChunkTabela, inserirArgumento, montarChunkTabela, argsDeTab, lerHead, montarHead,
+      nomeR, lerNomeR, argumentosR, lerEncadeamento, montarEncadeamento, CASAS_PADRAO_R, lerCasas, montarCasas,
+      arredondarR, formatarColunaR, temCasas, aplicarEncadeamento, celulasColadas,
       FUNCOES_TABELA_R, FUNCAO_DADOS_R, reChamada,
       MODOS_ALINHAR, caixaEnvolvente, alinhar, distribuir, igualarTamanho,
       FORMAS, CLASSE_FORMA, CLASSE_FORMA_ANTIGA, nomeForma, TAMANHO_FORMA, VAR_FORMA, VAR_FORMA_ANTIGA,
@@ -1664,6 +1937,8 @@
   const montarChunkTabela = (cod, nomes, alinh) => Fonte.montarChunkTabela(cod, nomes, alinh, CONFIG.funcoesTabelaR);
   const argsDeTab = (cod) => Fonte.argsDeTab(cod, funcaoDadosR());
   const montarHead = (cod, n) => Fonte.montarHead(cod, n, funcaoDadosR());
+  const lerEncadeamento = (cod) => Fonte.lerEncadeamento(cod, funcaoDadosR(), CONFIG.funcoesTabelaR);
+  const lerCasas = (cod) => Fonte.lerCasas(cod, CONFIG.funcoesTabelaR);
   const BRANCO = { rotulo: t("gal.blank"), descricao: t("gal.blank.desc"), detalhe: "", linhas: ["## " + t("gal.blank.title"), ""] };
   let fonte = fonteInicial;
   let linhas = Fonte.linhasDe(fonte);
@@ -3391,9 +3666,20 @@
   // Duas origens: a tabela escrita em markdown no .qmd (| a | b |), que se
   // edita célula a célula, e a que sai de um chunk do R (kable
   // ou as funções de funcoes-tabela-r no YAML): ali os números vêm dos
-  // dados, e daqui se mudam os títulos das colunas (col.names = c(...)) e o
-  // alinhamento (align = "lrr") no código do chunk.
+  // dados, e daqui se mudam os títulos das colunas (col.names = c(...)), o
+  // alinhamento (align = "lrr"), as casas decimais (digits = ...) e, com o
+  // catálogo, as colunas, a ordem e o número de linhas, no código do chunk.
   const ALINH_CSS = { l: "left", r: "right", c: "center" };
+  // o que muda as células (não os títulos nem o alinhamento) no código
+  function assinaturaDados(cod) {
+    const e = lerEncadeamento(cod || "");
+    return JSON.stringify([e ? e.passos.map(({ tipo, n, colunas, ordem }) => [tipo, n, colunas, ordem]) : lerHead(cod), lerCasas(cod || "").casas]);
+  }
+  // a tabela do catálogo como este código a mostraria (ou null)
+  function tabelaDoCodigo(cod) {
+    const it = itemDoCodigo(cod), e = it && lerEncadeamento(cod);
+    return e ? Fonte.aplicarEncadeamento(it, e.passos, lerCasas(cod).casas, E.catalogoR) : null;
+  }
   function pintarTabela(r, corpo) {
     const el = r.el;
     if (r.tipo === "tabela" && !ehChunk(corpo)) {
@@ -3405,10 +3691,11 @@
       return;
     }
     // tabela do R: os números ficam; mudam títulos e alinhamento. A que foi
-    // acrescentada aqui (ou mudou de head) ainda não existe na página: vem
-    // do catálogo.
-    const it = itemDoCodigo(corpo), n = lerHead(corpo);
-    if (it && (r.tipo === "tabela" || n !== lerHead(corpoDaFonte(r)))) el.replaceChildren(...tabelaDoCatalogo(it, n));
+    // acrescentada aqui (ou mudou de colunas, ordem, linhas ou casas) ainda
+    // não existe na página: vem do catálogo.
+    const n = lerHead(corpo);
+    const it = r.tipo === "tabela" || assinaturaDados(corpo) !== assinaturaDados(corpoDaFonte(r)) ? tabelaDoCodigo(corpo) : null;
+    if (it) el.replaceChildren(...tabelaDoCatalogo(it, null, 200));
     else if (r.tipo === "tabela-r" && r.filhosOriginais) {
       el.replaceChildren(...r.filhosOriginais.map((x) => x.cloneNode(true)));
       if (n) el.querySelectorAll("tbody tr").forEach((tr, i) => { if (i >= n) tr.remove(); });
@@ -3444,7 +3731,11 @@
   //     "funcao": "tab",              função que busca a tabela (padrão: tab)
   //     "funcao_tabela": "kable",     função que a formata (padrão: a 1.ª de funcoes-tabela-r)
   //     "tabelas": [{ "secao", "titulo", "trecho", "n_linhas", "colunas",
-  //                   "alinh", "linhas" }] }
+  //                   "alinh", "linhas",
+  //                   "tipos", "valores" }],   opcionais: para a prévia das casas e da ordem
+  //     "decimal": ",", "milhar": ".", "na": "—",   como os números são escritos
+  //     "locale": "pt" }              arrange(.locale =) das colunas de texto
+  // (tipos e valores: ver Fonte.aplicarEncadeamento)
   // O chunk gerado é  funcao("secao"[, "trecho"]) |> funcao_tabela(align = ...).
   // Uma tabela do R acrescentada aqui fica no registro como o chunk inteiro
   // (```{r} ... ```), seguido, se for o caso, da nota [...]{.fonte}. Enquanto
@@ -3452,6 +3743,7 @@
   const CATALOGO_R = CONFIG.catalogoTabelas;
   async function lerCatalogoR(avisar) {
     if (E.catalogoR) return E.catalogoR;
+    E.catalogoTentado = true;
     if (!CATALOGO_R) {
       if (avisar) mensagem(t("rcat.none"), "erro");
       return null;
@@ -3484,6 +3776,8 @@
   }
   // kable põe à esquerda o que não é número no R ("41%", por exemplo)
   const pareceNumero = (c) => /^[-+−]?[\d.,]+\s*%?$|^[—–-]?$/.test(String(c).trim());
+  // tipo de uma coluna do catálogo; sem `tipos`, pelo alinhamento
+  const tipoDaColuna = (it, j) => (it.tipos ? it.tipos[j] : it.alinh[j] === "r" ? "numero" : "texto");
   function alinhSugerido(it) {
     return [...it.alinh].map((a, j) => (a === "l" && it.linhas.length &&
       it.linhas.every((l) => pareceNumero(l[j])) && it.linhas.some((l) => /\d/.test(l[j])) ? "r" : a)).join("");
@@ -3610,6 +3904,20 @@
   // devolve false quando não sabe editar esta tabela (aí abre o markdown)
   // `herdado`: veio da troca por uma tabela do R ({ antes } da janela anterior)
   function abrirTabela(r, novo, herdado) {
+    // Dá para escolher colunas e ordem? Só se o catálogo tem a tabela, se o
+    // encadeamento do chunk é todo conhecido e se os argumentos por coluna
+    // (col.names, align, digits) são textos e números, não variáveis.
+    function organizacao(cod, ths, info) {
+      const e = lerEncadeamento(cod), it = e && itemDoCodigo(cod);
+      if (!it || info.nomesFixos || (info.trechoNomes && !info.nomesLiterais) || info.alinhFixo || lerCasas(cod).fixo) return null;
+      const v = Fonte.aplicarEncadeamento(it, e.passos, null, E.catalogoR);
+      if (!v || v.indices.length !== ths.length || (info.nomes && info.nomes.length !== ths.length)) return null;
+      // catálogo de outra versão da tabela: os títulos da página não batem
+      const limpo = (s) => String(s).replace(/[^\p{L}\p{N}]/gu, "");
+      if (!info.nomes && ths.some((th, j) => limpo(textoDaCelula(th)) !== limpo(v.colunas[j]))) return null;
+      const arr = e.passos.find((p) => p.tipo === "arrange");
+      return { it, cols: v.indices, ordem: arr ? arr.ordem : null, titulos: it.colunas, alinh: [...it.alinh] };
+    }
     fecharPopup(true);
     const textoAtual = r.estado.corpo !== null ? r.estado.corpo : corpoDaFonte(r);
     const ehR = r.tipo === "tabela-r" || ehChunk(textoAtual);
@@ -3618,6 +3926,9 @@
     const headInicial = ehR ? lerHead(textoAtual) : null;
     let headN = headInicial;
     const comHead = ehR && montarHead(textoAtual, 5) !== null;
+    // tabela do R que dá para reorganizar: { it, passos, cols, casas, ordem }
+    // (cols: as colunas que aparecem, como índices em it.colunas)
+    let org = null, casasInfo = null;
     if (ehR) {
       info = lerChunkTabela(textoAtual);
       if (!info.chamada) return false;
@@ -3626,11 +3937,15 @@
         lerCatalogoR(true).then((cat) => { if (cat) abrirTabela(r, novo, herdado); });
         return true;
       }
-      if (!E.catalogoR && comHead) lerCatalogoR(false); // para mudar o head depois
+      // o catálogo diz que colunas a tabela tem: lê antes de abrir (uma vez)
+      if (CATALOGO_R && comHead && !E.catalogoR && !E.catalogoTentado) {
+        lerCatalogoR(false).then(() => { if (E.ativo && !E.popup && !E.modal) abrirTexto(r, novo); });
+        return true;
+      }
       const tab = document.createElement("table");
-      const it = r.tipo === "tabela" ? itemDoCodigo(textoAtual) : null;
-      if (r.tipo === "tabela" && !it) return false;
-      tab.append(...(it ? tabelaDoCatalogo(it, headInicial) : (r.filhosOriginais || [...r.el.childNodes]).map((n) => n.cloneNode(true))));
+      const doCodigo = r.tipo === "tabela" || assinaturaDados(textoAtual) !== assinaturaDados(corpoDaFonte(r)) ? tabelaDoCodigo(textoAtual) : null;
+      if (r.tipo === "tabela" && !doCodigo) return false;
+      tab.append(...(doCodigo ? tabelaDoCatalogo(doCodigo, null, 60) : (r.filhosOriginais || [...r.el.childNodes]).map((n) => n.cloneNode(true))));
       const ths = [...tab.querySelectorAll("thead th")];
       if (!ths.length) return false;
       const corpoT = [...tab.querySelectorAll("tbody tr:not(.ed-tab-mais)")].slice(0, 60).map((tr) => [...tr.children].map(textoDaCelula));
@@ -3639,6 +3954,20 @@
       const alinh = ths.map((th, j) => (info.alinh && info.alinh[j]) || alinhDaCelula(primeira ? primeira.children[j] : th));
       alinhInicial = alinh.join("");
       tb = { antes: [], cab: nomesIniciais.slice(), alinh, linhas: corpoT, depois: [] };
+      casasInfo = lerCasas(textoAtual);
+      org = organizacao(textoAtual, ths, info);
+      // casas decimais por coluna que aparece (null: como vem dos dados)
+      const casaDe = (j) => {
+        const c = casasInfo.casas ? casasInfo.casas[j % casasInfo.casas.length] : null;
+        return c === null || c === Fonte.CASAS_PADRAO_R || (org && !Fonte.temCasas(tipoDaColuna(org.it, org.cols[j]))) ? null : c;
+      };
+      tb.casas = ths.map((_, j) => casaDe(j));
+      if (org) {
+        tb.cols = org.cols.slice();
+        tb.ordem = org.ordem;
+        // sem col.names, o título é o nome da coluna no R, não o que a página fez dele
+        if (!info.nomes) { nomesIniciais = org.cols.map((c) => org.titulos[c]); tb.cab = nomesIniciais.slice(); }
+      }
     } else {
       tb = Fonte.lerTabela(Fonte.linhasDe(textoAtual));
       if (!tb) return false;
@@ -3646,6 +3975,10 @@
       tb.linhas = tb.linhas.map((l) => l.map(tiraBarra));
     }
     const inicial = JSON.stringify(tb);
+    const casasIniciais = JSON.stringify(tb.casas), colsIniciais = JSON.stringify(tb.cols), ordemInicial = JSON.stringify(tb.ordem);
+    // título e alinhamento de cada coluna do R, para quando ela volta a aparecer
+    const guardadas = new Map();
+    const lembrar = () => tb.cols.forEach((c, j) => guardadas.set(c, { cab: tb.cab[j], alinh: tb.alinh[j], casas: tb.casas[j] }));
     const antes = herdado ? herdado.antes : antesDe([r]);
     const itR = ehR ? itemDoCodigo(textoAtual) : null;
     const esc = Fonte.escaparHtml;
@@ -3667,12 +4000,22 @@
         ${ferramenta("al-l")}
         ${ferramenta("al-c")}
         ${ferramenta("al-r")}
+        ${ehR ? (org ? ferramenta("col-esq") + ferramenta("col-dir") : "") +
+          `<label class="ed-tab-casas" title="${esc(t("tab.digits.tip"))}">${esc(t("tab.digits"))} <input type="number" min="0" max="6" placeholder="${esc(t("tab.digits.auto"))}"></label>` : ""}
         ${ehR ? (comHead ? `<span class="ed-sep"></span>
-        <label class="ed-tab-head" title="${esc(t("tab.head.tip"))}">${esc(t("tab.head"))} <input type="number" min="1" placeholder="${esc(t("tab.head.all"))}" value="${headN || ""}"></label>` : "")
+        <label class="ed-tab-head" title="${esc(t("tab.head.tip"))}">${esc(t("tab.head"))} <input type="number" min="1" placeholder="${esc(t("tab.head.all"))}" value="${headN || ""}"></label>` : "") +
+        (org ? `<span class="ed-sep"></span>
+        <label class="ed-tab-ordem" title="${esc(t("tab.sort.tip"))}">${esc(t("tab.sort"))} <select><option value="">${esc(t("tab.sort.none"))}</option>${
+          org.it.colunas.map((c, j) => `<option value="${j}">${esc(c)}</option>`).join("")}</select></label>
+        ${ferramenta("sentido")}` : "")
         : CATALOGO_R ? `<span class="ed-sep"></span>
         <button data-f="do-r" title="${esc(t("tab.from-r.tip", { arquivo: CATALOGO_R }))}">${esc(t("tab.from-r"))}</button>` : ""}
       </div>
+      ${org ? `<div class="ed-tab-colunas" title="${esc(t("tab.columns.tip"))}"><span>${esc(t("tab.columns"))}</span>${
+        org.it.colunas.map((c, j) => `<button class="ed-chip" data-col="${j}">${esc(c)}</button>`).join("")}</div>`
+      : ehR && CATALOGO_R ? `<div class="ed-tab-aviso">${t("tab.no-columns")}</div>` : ""}
       <div class="ed-tab-grade"><table></table></div>
+      ${ehR ? `<div class="ed-tab-aviso ed-tab-parcial" hidden>${esc(t("tab.partial"))}</div>` : ""}
       <div class="ed-popup-pe">
         <span>${t("tab.keys")}</span>
         <button class="ed-cancelar">${esc(t("ui.cancel"))}</button>
@@ -3683,7 +4026,7 @@
     const n = () => tb.cab.length;
     function desenhar() {
       const linhaHtml = (cels, i) => `<tr${i < 0 ? ' class="ed-tab-cab"' : ""}>` + cels.map((c, j) =>
-        `<td><input data-i="${i}" data-j="${j}" spellcheck="${i < 0 ? "true" : "false"}"${ehR && i >= 0 ? " readonly tabindex=\"-1\"" : ""}></td>`).join("") + "</tr>";
+        `<td><input data-i="${i}" data-j="${j}" spellcheck="${i < 0 ? "true" : "false"}"${ehR && (i >= 0 || info.nomesFixos) ? " readonly tabindex=\"-1\"" : ""}></td>`).join("") + "</tr>";
       grade.innerHTML = linhaHtml(tb.cab, -1) + tb.linhas.map((l, i) => linhaHtml(l, i)).join("");
       grade.querySelectorAll("input").forEach((inp) => {
         const i = +inp.dataset.i, j = +inp.dataset.j;
@@ -3699,6 +4042,22 @@
       so("sem-linha", foco.i >= 0);
       so("sem-coluna", n() > 1);
       el.querySelectorAll("[data-f^='al-']").forEach((b) => { b.disabled = ehR && info.alinhFixo; });
+      if (!ehR) return;
+      if (campoCasas !== document.activeElement) campoCasas.value = tb.casas[foco.j] ?? "";
+      campoCasas.disabled = casasInfo.fixo || (!!org && !Fonte.temCasas(tipoDaColuna(org.it, tb.cols[foco.j])));
+      if (!org) return;
+      so("col-esq", foco.j > 0);
+      so("col-dir", foco.j < n() - 1);
+      so("sentido", !!tb.ordem);
+      const sentido = el.querySelector('[data-f="sentido"]');
+      sentido.textContent = t(tb.ordem && tb.ordem.desc ? "tab.sort.desc" : "tab.sort.asc");
+      campoOrdem.value = tb.ordem ? String(org.it.colunas.indexOf(tb.ordem.coluna)) : "";
+      el.querySelectorAll(".ed-tab-colunas [data-col]").forEach((b) => {
+        const ver = tb.cols.includes(+b.dataset.col);
+        b.classList.toggle("ed-ativo", ver);
+        b.setAttribute("aria-pressed", String(ver));
+        b.disabled = ver && n() === 1;
+      });
     }
     const focar = (i, j) => {
       const inp = grade.querySelector(`input[data-i="${i}"][data-j="${j}"]`);
@@ -3708,15 +4067,93 @@
     };
     function previa() {
       if (ehR) {
-        const alinh = tb.alinh.map((a) => a || "l").join("");
-        let cod = montarChunkTabela(textoAtual,
-          JSON.stringify(tb.cab) !== JSON.stringify(nomesIniciais) ? tb.cab : null,
-          alinh !== alinhInicial ? alinh : null);
-        if (headN !== headInicial) cod = montarHead(cod, headN) ?? cod;
-        r.estado.corpo = cod;
+        r.estado.corpo = codigoNovo();
       } else r.estado.corpo = Fonte.montarTabela(tb).join("\n");
       pintar(r);
       desenharSelecao();
+      if (org) atualizarCelulas();
+      else if (ehR) $(".ed-tab-parcial", el).hidden = JSON.stringify(tb.casas) === casasIniciais;
+    }
+    // o código do chunk com o que mudou aqui; o que não mudou fica igual
+    function codigoNovo() {
+      const alinh = tb.alinh.map((a) => a || "l").join("");
+      const mudouCols = !!org && JSON.stringify(tb.cols) !== colsIniciais;
+      let nomes = JSON.stringify(tb.cab) !== JSON.stringify(nomesIniciais) ? tb.cab : null;
+      // sem col.names no chunk, só é preciso pô-lo se algum título não é o do R
+      if (mudouCols) nomes = info.nomes || tb.cab.some((c, j) => c !== org.titulos[tb.cols[j]]) ? tb.cab : null;
+      let cod = montarChunkTabela(textoAtual, nomes, alinh !== alinhInicial && (!mudouCols || info.alinh || alinhMudou()) ? alinh : null);
+      if (JSON.stringify(tb.casas) !== casasIniciais || (mudouCols && casasInfo.casas)) {
+        // onde não há casas a escolher, 0 não muda nada (texto e inteiros)
+        const casas = tb.casas.map((c, j) => c ?? (org && !Fonte.temCasas(tipoDaColuna(org.it, tb.cols[j])) ? 0 : Fonte.CASAS_PADRAO_R));
+        cod = Fonte.montarCasas(cod, tb.casas.some((c) => c !== null) ? casas : null, CONFIG.funcoesTabelaR);
+      }
+      if (org) {
+        const quer = { locale: E.catalogoR.locale };
+        if (mudouCols) quer.colunas = tb.cols.every((c, j) => c === j) && n() === org.it.colunas.length ? null : tb.cols.map((c) => org.it.colunas[c]);
+        if (headN !== headInicial) quer.n = headN;
+        if (JSON.stringify(tb.ordem) !== ordemInicial) quer.ordem = tb.ordem && Object.assign({ tipo: tipoDaColuna(org.it, org.it.colunas.indexOf(tb.ordem.coluna)) }, tb.ordem);
+        cod = Fonte.montarEncadeamento(cod, quer, funcaoDadosR(), CONFIG.funcoesTabelaR) ?? cod;
+      } else if (headN !== headInicial) cod = montarHead(cod, headN) ?? cod;
+      return cod;
+    }
+    // alguma coluna com alinhamento diferente do que o R daria sozinho?
+    const alinhMudou = () => tb.alinh.some((a, j) => (a || "l") !== org.alinh[tb.cols[j]]);
+    // as células da janela acompanham colunas, ordem, linhas e casas
+    function atualizarCelulas() {
+      const mudou = assinaturaDados(r.estado.corpo) !== assinaturaDados(textoAtual);
+      const it = mudou ? tabelaDoCodigo(r.estado.corpo) : null;
+      $(".ed-tab-parcial", el).hidden = !(it && it.parcial);
+      tb.linhas = it ? it.linhas.slice(0, 60) : JSON.parse(inicial).linhas;
+      const foraDoCab = grade.querySelectorAll("tr:not(.ed-tab-cab)");
+      if (foraDoCab.length !== tb.linhas.length || (foraDoCab[0] && foraDoCab[0].children.length !== n())) { desenhar(); return; }
+      foraDoCab.forEach((tr, i) => [...tr.children].forEach((td, j) => { td.firstChild.value = tb.linhas[i][j]; }));
+    }
+    // mostrar ou esconder uma coluna: ela volta ao lado das vizinhas de origem
+    function alternarColuna(c) {
+      lembrar();
+      const j = tb.cols.indexOf(c);
+      if (j >= 0) {
+        if (n() === 1) return;
+        for (const lista of [tb.cols, tb.cab, tb.alinh, tb.casas]) lista.splice(j, 1);
+        foco = { i: -1, j: Math.min(foco.j > j ? foco.j - 1 : foco.j, n() - 1) };
+      } else {
+        const g = guardadas.get(c) || { cab: org.titulos[c], alinh: org.alinh[c], casas: null };
+        let k = 0;
+        tb.cols.forEach((x, i) => { if (x < c) k = i + 1; });
+        tb.cols.splice(k, 0, c); tb.cab.splice(k, 0, g.cab); tb.alinh.splice(k, 0, g.alinh); tb.casas.splice(k, 0, g.casas);
+        foco = { i: -1, j: k };
+      }
+      previa();
+      desenhar();
+      focar(-1, foco.j);
+    }
+    function moverColuna(passo) {
+      const de = foco.j, para = de + passo;
+      if (para < 0 || para >= n()) return;
+      for (const lista of [tb.cols, tb.cab, tb.alinh, tb.casas]) lista.splice(para, 0, lista.splice(de, 1)[0]);
+      foco = { i: -1, j: para };
+      previa();
+      desenhar();
+      focar(-1, para);
+    }
+    const campoCasas = $(".ed-tab-casas input", el), campoOrdem = $(".ed-tab-ordem select", el);
+    if (campoCasas) {
+      campoCasas.addEventListener("input", () => {
+        const v = parseInt(campoCasas.value, 10);
+        tb.casas[foco.j] = v >= 0 ? Math.min(6, v) : null;
+        previa();
+      });
+    }
+    if (campoOrdem) {
+      campoOrdem.addEventListener("change", () => {
+        const j = campoOrdem.value === "" ? -1 : +campoOrdem.value;
+        // números começam do maior para o menor; texto, de A a Z
+        tb.ordem = j < 0 ? null : { coluna: org.it.colunas[j], desc: /^(numero|inteiro|porcento)$/.test(tipoDaColuna(org.it, j)) };
+        previa();
+        marcarFoco();
+      });
+      $(".ed-tab-colunas", el).addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });
+      $(".ed-tab-colunas", el).addEventListener("click", (e) => { const b = e.target.closest("[data-col]"); if (b && !b.disabled) alternarColuna(+b.dataset.col); });
     }
     const campoHead = $(".ed-tab-head input", el);
     if (campoHead) {
@@ -3753,11 +4190,11 @@
     // colar um bloco de células (Excel, LibreOffice: tabulação e quebra de linha)
     grade.addEventListener("paste", (e) => {
       const txt = (e.clipboardData && e.clipboardData.getData("text/plain")) || "";
-      if (!/[\tb\n]/.test(txt.replace(/\r?\n$/, ""))) return;
+      const bloco = Fonte.celulasColadas(txt);
+      if (!bloco) return; // texto comum: entra onde está o cursor
       e.preventDefault();
-      const bloco = txt.replace(/\r/g, "").replace(/\n$/, "").split("\n").map((l) => l.split("\t"));
       if (ehR) {
-        if (foco.i >= 0) return;
+        if (foco.i >= 0 || info.nomesFixos) return;
         bloco[0].forEach((c, k) => { if (foco.j + k < n()) tb.cab[foco.j + k] = c.trim(); });
       } else {
         const largura = Math.max(...bloco.map((l) => l.length));
@@ -3779,6 +4216,13 @@
       const b = e.target.closest("button[data-f]");
       if (!b || b.disabled) return;
       if (b.dataset.f === "do-r") { trocarPorR(); return; }
+      if (b.dataset.f === "col-esq" || b.dataset.f === "col-dir") { moverColuna(b.dataset.f === "col-esq" ? -1 : 1); return; }
+      if (b.dataset.f === "sentido") {
+        tb.ordem = Object.assign({}, tb.ordem, { desc: !tb.ordem.desc });
+        previa();
+        marcarFoco();
+        return;
+      }
       const f = b.dataset.f, { i, j } = foco;
       const vazia = () => Array(n()).fill("");
       if (f === "linha-antes") { tb.linhas.splice(Math.max(0, i), 0, vazia()); foco = { i: Math.max(0, i), j }; }
