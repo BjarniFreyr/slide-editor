@@ -66,3 +66,52 @@
       return out;
     }
 
+    // ---- redimensionar vários juntos ----------------------------------------
+    // item: caixa + { graus, linha, imagem, temAltura }. O que se vê dele: numa
+    // linha, as pontas; num elemento girado, a caixa em volta do desenho.
+    function extremos(it) {
+      if (it.linha) {
+        const { a, b } = pontasDaLinha(it, it.graus);
+        return { left: Math.min(a.x, b.x), top: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) };
+      }
+      const r = (it.graus || 0) * Math.PI / 180, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r));
+      const width = it.width * c + it.height * s, height = it.width * s + it.height * c;
+      return { left: it.left + (it.width - width) / 2, top: it.top + (it.height - height) / 2, width, height };
+    }
+    const caixaDoGrupo = (itens) => caixaEnvolvente(itens.map(extremos));
+    // Esticar só na largura (h) ou só na altura (v) deformaria uma imagem e
+    // entortaria um elemento girado; na altura, também não vale para quem não
+    // tem height=. Pelos cantos (na proporção), sempre dá.
+    function ladosDoGrupo(itens) {
+      const b = caixaDoGrupo(itens), reto = (it) => !it.graus && !it.imagem;
+      return {
+        h: b.width >= 1 && itens.every((it) => it.linha || reto(it)),
+        v: b.height >= 1 && itens.every((it) => it.linha || (reto(it) && it.temAltura)),
+      };
+    }
+    // qual: n s e w ne nw se sw; dx, dy: quanto a alça andou. O lado oposto
+    // fica parado e ninguém fica menor que TAMANHO_MINIMO.
+    const TAMANHO_MINIMO = 12;
+    function escalarGrupo(itens, qual, dx, dy) {
+      const b = caixaDoGrupo(itens);
+      const fx = b.width >= 1 ? (b.width + (qual.includes("w") ? -dx : dx)) / b.width : null;
+      const fy = b.height >= 1 ? (b.height + (qual.includes("n") ? -dy : dy)) / b.height : null;
+      const caixas = itens.filter((it) => !it.linha), linhas = itens.filter((it) => it.linha);
+      const piso = (...ks) => Math.min(1, Math.max(0.05, ...caixas.flatMap((it) => ks.map((k) => TAMANHO_MINIMO / Math.max(1, it[k])))));
+      let sx = 1, sy = 1;
+      if (qual.length === 2) {
+        const fs = [fx, fy].filter((f) => f !== null);
+        sx = sy = Math.max(piso("width", "height"), ...linhas.map((it) => Math.min(1, TAMANHO_MINIMO / Math.max(1, it.width))), ...(fs.length ? fs : [1]));
+      } else if (/[ew]/.test(qual)) sx = fx === null ? 1 : Math.max(piso("width"), fx);
+      else sy = fy === null ? 1 : Math.max(piso("height"), fy);
+      const ox = qual.includes("w") ? b.left + b.width : b.left, oy = qual.includes("n") ? b.top + b.height : b.top;
+      const ponto = (x, y) => ({ x: ox + (x - ox) * sx, y: oy + (y - oy) * sy });
+      return itens.map((it) => {
+        if (it.linha) {
+          const { a, b: z } = pontasDaLinha(it, it.graus);
+          return Object.assign({}, it, caixaDaLinha(ponto(a.x, a.y), ponto(z.x, z.y), it.height));
+        }
+        const c = ponto(it.left + it.width / 2, it.top + it.height / 2), width = it.width * sx, height = it.height * sy;
+        return Object.assign({}, it, { left: c.x - width / 2, top: c.y - height / 2, width, height });
+      });
+    }

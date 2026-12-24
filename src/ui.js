@@ -71,6 +71,7 @@
       ["E", "help.k.e"], ["help.key.click", "help.k.click"], ["help.key.shiftclick", "help.k.shiftclick"],
       ["help.key.lasso", "help.k.lasso"], ["help.key.drag", "help.k.drag"], ["help.key.handles", "help.k.handles"], ["help.key.arrows", "help.k.arrows"],
       ["help.key.enter", "help.k.enter"], ["Esc", "help.k.esc"], ["Delete", "help.k.delete"], ["Ctrl+D", "help.k.dup"],
+      ["Ctrl+C / X / V", "help.k.clip"],
       ["I", "help.k.i"], ["bar.forma", "help.k.shape"], ["Ctrl+Alt+C", "help.k.copystyle"], ["Ctrl+Alt+V", "help.k.pastestyle"],
       ["Ctrl+Shift+] / [", "help.k.layers"], ["N", "help.k.newslide"], ["O", "help.k.o"], ["Ctrl+Z / Ctrl+Y", "help.k.undo"],
       ["Ctrl+S", "help.k.save"], ["Ctrl+Shift+K", "help.k.render"],
@@ -88,11 +89,13 @@
   function desenharSelecao() {
     const vivo = (r) => r && r.el && r.el.isConnected && !r.estado.apagado;
     const lista = E.ativo ? E.selecao.filter(vivo) : [];
-    // vários: um destaque por elemento (sem alças, para não haver dúvida de
-    // qual se redimensiona); a âncora (o primeiro) com traço mais forte
+    // vários: um destaque por elemento, a âncora (o primeiro) com traço mais
+    // forte, e uma caixa em volta de todos, com as alças
     caixasMulti.forEach((c, i) => { if (lista.length < 2 || i >= lista.length) c.style.display = "none"; });
     if (lista.length > 1) {
-      caixa.style.display = "none";
+      const grupo = desenharCaixaDoGrupo(lista);
+      caixa.classList.toggle("ed-grupo", grupo);
+      if (!grupo) caixa.style.display = "none";
       lista.forEach((r, i) => {
         const c = caixasMulti[i] || (caixasMulti[i] = criar("div", "ed-caixa-multi", camada));
         const b = r.el.getBoundingClientRect();
@@ -106,6 +109,7 @@
       });
       return;
     }
+    caixa.classList.remove("ed-grupo");
     const r = lista[0];
     if (!r) { caixa.style.display = "none"; return; }
     // girado: a caixa gira junto (alças no eixo do elemento)

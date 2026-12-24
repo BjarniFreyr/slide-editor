@@ -91,31 +91,6 @@
     return aplicarCaixas(lista, (gs) => Fonte.igualarTamanho(gs, qual), t("align.size.done"));
   }
 
-  // cópia de um bloco ou imagem, logo depois dele (sem passo de desfazer:
-  // quem chama junta todas as cópias num passo só)
-  function duplicarUm(o) {
-    const el = o.el.cloneNode(true);
-    el.querySelectorAll("[data-ed]").forEach((x) => x.removeAttribute("data-ed"));
-    el.classList.remove("ed-apagado");
-    o.el.after(el);
-    const estado = clonar(o.estado);
-    estado.apagado = false;
-    if (o.tipo === "div" && estado.corpo === null) estado.corpo = o.novo ? "" : corpoDaFonte(o);
-    const r = novoRegistro({
-      tipo: o.tipo, el, sec: slideDe(o), estado,
-      orig: { attrs: [], corpo: null, apagado: true },
-      ancora: o.novo ? o.ancora : { reg: o },
-      srcFonte: o.srcFonte, alt: o.alt, urlOriginal: o.urlOriginal,
-    });
-    el.dataset.ed = r.id;
-    if (ehPosicionado(r)) {
-      const g = geometria(o);
-      definirPosicao(r, g.left + 24, g.top + 24);
-    }
-    pintar(r);
-    return r;
-  }
-
   // slide sem ligação ao .qmd (ou slide novo ainda não gravado)
   function avisarSlideSemLigacao(sec) {
     mensagem(sec && sec.classList.contains("ed-slide-novo") ? t("act.slide-new-unsaved") : t("act.slide-unlinked"), "erro");
@@ -171,7 +146,7 @@
       const lista = E.selecao.filter((o) => (o.tipo === "div" || o.tipo === "img") && o.el && !o.estado.apagado);
       if (!lista.length) return;
       const novos = lista.map(duplicarUm);
-      confirmar(novos.map((r) => [r, Object.assign(clonar(r.estado), { apagado: true })]));
+      confirmar(passoDeNovos(novos));
       definirSelecao(novos);
       mensagem(tn("act.duplicated", novos.length), "info");
     },

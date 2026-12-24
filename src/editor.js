@@ -57,6 +57,7 @@
     qmdPartes: null,
     popup: null,
     desenho: null,   // forma escolhida no + Forma, à espera do arrasto no slide
+    copiados: null,  // Ctrl+C: { lista, vezes } (ver copiar.js)
     arrasto: null,   // { cancelar } enquanto se desenha, gira ou puxa uma ponta
   };
 
@@ -103,6 +104,11 @@
     }
     for (const pilha of [E.pilha, E.refeitos]) {
       for (const passo of pilha) for (const [r, st] of passo) { ver(st); if (r.urlOriginal) vivas.add(r.urlOriginal); }
+    }
+    for (const c of (E.copiados && E.copiados.lista) || []) {
+      ver(c.estado);
+      if (c.urlOriginal) vivas.add(c.urlOriginal);
+      [c.el, ...c.el.querySelectorAll("[src]")].forEach((x) => { if (x.hasAttribute("src")) vivas.add(x.getAttribute("src")); });
     }
     document.querySelectorAll("img[src^='blob:'], iframe[src^='blob:']").forEach((x) => vivas.add(x.getAttribute("src")));
     return vivas;

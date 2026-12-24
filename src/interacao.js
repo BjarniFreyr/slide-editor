@@ -29,6 +29,7 @@
       e.stopPropagation();
       const qual = alca.dataset.alca;
       if (qual === "girar") girar(e);
+      else if (multipla()) redimensionarGrupo(e, qual);
       else if (qual === "ponta-a" || qual === "ponta-b") puxarPonta(e, qual.slice(-1));
       else redimensionar(e, qual);
       return;
@@ -278,6 +279,13 @@
     }
     if (e.ctrlKey || e.metaKey) {
       const kk = k.toLowerCase();
+      if (/^[cxv]$/.test(kk) && !e.shiftKey) {
+        // texto marcado na ajuda ou no inspetor: a cópia é do navegador
+        if (kk !== "v" && (!E.selecao.length || String(window.getSelection()))) return;
+        parar();
+        if (kk === "c") copiarSel(); else if (kk === "x") recortarSel(); else colarSel();
+        return;
+      }
       if (kk === "z" && !e.shiftKey) desfazer();
       else if (kk === "y" || (kk === "z" && e.shiftKey)) refazer();
       else if (kk === "s") acoes.salvar();

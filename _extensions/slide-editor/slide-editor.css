@@ -147,6 +147,9 @@ html.ed-desenhando .reveal, html.ed-desenhando .reveal .slides section, html.ed-
 }
 .ed-caixa-multi.ed-movel { outline-style: solid; }
 .ed-caixa-multi.ed-ancora { outline-width: 2.5px; }
+/* a caixa em volta de todos: só as alças e um traço fino */
+.ed-caixa.ed-grupo { outline: 1px dotted var(--ed-cor); }
+.ed-caixa.ed-grupo > .ed-rotulo { display: none; }
 /* caixa de seleção (laço) arrastada no fundo do slide */
 .ed-laco {
   position: fixed; display: none; pointer-events: none;

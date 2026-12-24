@@ -3,7 +3,7 @@
   // Salvar
   // =========================================================================
   function linhasNovas(r) {
-    if (r.tipo === "tabela") return Fonte.linhasDe(r.estado.corpo || "");
+    if (["tabela", "texto", "lista", "citacao"].includes(r.tipo)) return Fonte.linhasDe(r.estado.corpo || "");
     if (r.tipo === "slide") {
       const ls = Fonte.linhasDe(r.estado.corpo || "");
       while (ls.length && Fonte.vazia(ls[ls.length - 1])) ls.pop();
@@ -138,6 +138,7 @@
           continue;
         }
         r.novo = false;
+        if (r.tipo !== "slide") r.clonado = undefined; // o que está na página passa a valer
         r.ini = p.ini; r.fim = p.fim; r.k = 0;
         if (r.tipo === "img") { const im = Fonte.imagens(linhas[r.ini])[0]; r.srcFonte = im ? im.src : r.srcFonte; }
         if (r.tipo === "slide") {

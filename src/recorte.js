@@ -5,7 +5,7 @@
   async function urlOriginal(r) {
     if (r.estado.url) return r.estado.url;
     if (r.urlOriginal) return r.urlOriginal;
-    const recorteNaFonte = !r.novo && Fonte.valor(r.orig.attrs, "recorte") !== null;
+    const recorteNaFonte = r.recorteDaPagina !== undefined ? r.recorteDaPagina !== null : !r.novo && Fonte.valor(r.orig.attrs, "recorte") !== null;
     if (!recorteNaFonte) return r.srcPagina !== undefined && r.srcPagina !== null ? r.srcPagina : (r.el.currentSrc || r.el.src); // o que está na página já é o original
     if (!TEM_PASTAS && !E.raiz) throw new Error(t("crop.need-fs"));
     const arq = await arquivoDoProjeto(Fonte.srcLimpo(r.srcFonte));

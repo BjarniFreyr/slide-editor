@@ -52,6 +52,7 @@
     window.__slideEditor.api = { Fonte, E, montarMudancas, aplicar: (base) => Fonte.aplicar(base, montarMudancas(), []), ligar, desligar, acoes, fonte: () => fonte, caminhoParaImagem,
       planejarGravacao, salvar, pintar, desfazer, refazer, urls: () => [...URLS], criarUrl, coletarUrls,
       selecionar, definirSelecao, alinharSelecao, distribuirSelecao, igualarSelecao, mudarCabecalho,
+      copiarSel, recortarSel, colarSel,
       inserirForma, comecarDesenho, copiarEstiloSel, colarEstiloSel, trocarTema, aplicarTema, geometria, mostrarInspetor };
     // voltou de um "Renderizar": continua no modo de edição
     let reabrir = null;

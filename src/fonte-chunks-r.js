@@ -109,3 +109,29 @@
       const ins = x.b + 1 + p[0].length;
       return cod.slice(0, ins) + `head(${n}) |>` + (p[1] ? "\n" + p[2] : " ") + cod.slice(ins);
     }
+
+    // ---- cópias -------------------------------------------------------------
+    // tira o recuo comum a todas as linhas (um bloco que estava dentro de uma
+    // lista e vai para o slide: com 4 espaços, viraria código)
+    function semRecuo(texto) {
+      const ls = linhasDe(texto || "");
+      const n = Math.min(...ls.filter((l) => !vazia(l)).map((l) => /^ */.exec(l)[0].length));
+      return Number.isFinite(n) && n > 0 ? ls.map((l) => l.slice(Math.min(n, /^ */.exec(l)[0].length))).join("\n") : ls.join("\n");
+    }
+    // tira o nome dos chunks ({r nome} e #| label:): dois iguais no mesmo
+    // .qmd param o render
+    function semNomesDeChunk(texto) {
+      let cerca = null;
+      const out = [];
+      for (const l of linhasDe(texto || "")) {
+        if (cerca) {
+          if (new RegExp("^\\s*" + cerca + "`*\\s*$").test(l)) cerca = null;
+          else if (/^\s*(?:#|\/\/|--|%%)\|\s*label\s*:/.test(l)) continue;
+          out.push(l);
+          continue;
+        }
+        const m = /^(\s*(`{3,})\s*\{[A-Za-z]\w*)(.*)$/.exec(l);
+        if (m) { cerca = m[2]; out.push(m[1] + m[3].replace(/^(?:\s+|\s*,\s*)[^\s,=}]+\s*(?=[,}])/, "")); } else out.push(l);
+      }
+      return out.join("\n");
+    }

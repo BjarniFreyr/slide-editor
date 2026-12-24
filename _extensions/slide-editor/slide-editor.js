@@ -87,7 +87,7 @@
 
       // ---- seleção e descrições ------------------------------------------------
       "sel.count": ["{n} selected", "{n} selecionados"],
-      "sel.multi.free": [" — drag or use the arrow keys to move the {n} detached ones together", " — arraste ou use as setas para mover os {n} soltos juntos"],
+      "sel.multi.free": [" — drag or use the arrow keys to move the {n} detached ones together, and the handles to resize them", " — arraste ou use as setas para mover os {n} soltos juntos, e as alças para mudar o tamanho"],
       "sel.multi.none": [" — none is .absolute: use Detach on each one to move it", " — nenhum é .absolute: use Soltar em cada um para mover"],
       "sel.multi.flow": [" ({n} in the flow stay put)", " ({n} no fluxo ficam parados)"],
       "sel.multi.hint": ["; Shift+click adds or removes; I: align and distribute", "; Shift+clique põe ou tira; I: alinhar e distribuir"],
@@ -134,7 +134,7 @@
       "help.k.lasso": ["selects what the box touches (with Shift: adds to the selection)", "seleciona o que a caixa tocar (com Shift: soma à seleção)"],
       "help.k.drag": ["moves; with several, moves all the <code>.absolute</code> ones together (Shift: only across or only down; Alt: no snapping)", "move; com vários, move todos os <code>.absolute</code> juntos (Shift: só na horizontal ou na vertical; Alt: sem ímã)"],
       "help.key.handles": ["handles", "alças"],
-      "help.k.handles": ["squares: resize (Shift on a corner: keeps the proportion); circle: rotate (Shift: every 15°); on a line or arrow, drag the ends", "quadradas: mudam o tamanho (Shift num canto: mantém a proporção); redonda: gira (Shift: de 15° em 15°); numa linha ou seta, arraste as pontas"],
+      "help.k.handles": ["squares: resize (Shift on a corner: keeps the proportion); circle: rotate (Shift: every 15°); on a line or arrow, drag the ends; with several selected, the squares resize them together", "quadradas: mudam o tamanho (Shift num canto: mantém a proporção); redonda: gira (Shift: de 15° em 15°); numa linha ou seta, arraste as pontas; com vários selecionados, as quadradas mudam o tamanho de todos juntos"],
       "help.k.arrows": ["move 1 px (Shift: 10 px); with nothing selected, change slides", "move 1 px (Shift: 10 px); sem seleção, trocam de slide"],
       "help.k.enter": ["edits the text, list or quote (&gt; ...) (on an image: crops)", "edita o texto, a lista ou a citação (&gt; ...) (na imagem: recorta)"],
       "help.k.esc": ["selects the enclosing block; again, clears the selection", "seleciona o bloco de fora; de novo, tira a seleção"],
@@ -142,6 +142,7 @@
       "help.k.dup": ["duplicates (everything selected)", "duplica (todos os selecionados)"],
       "help.k.i": ["inspector: position, size, layer, classes; with several, align, distribute and match size; with nothing selected, the slide's classes and <code>data-state</code>", "inspetor: posição, tamanho, camada, classes; com vários, alinhar, distribuir e igualar tamanho; sem seleção, classes e <code>data-state</code> do slide"],
       "help.k.shape": ["choose rectangle, circle, line or arrow and drag on the slide to draw it (Shift: equal sides, or every 15°; a click or Enter: default size; Esc cancels)", "escolha retângulo, círculo, linha ou seta e arraste no slide para desenhar (Shift: lados iguais, ou de 15° em 15°; clique ou Enter: tamanho padrão; Esc cancela)"],
+      "help.k.clip": ["copies, cuts and pastes elements, on the same slide or another one (the copy is also available as text, to paste into the .qmd)", "copia, recorta e cola elementos, no mesmo slide ou em outro (a cópia também vale como texto, para colar no .qmd)"],
       "help.k.copystyle": ["copies the style (colors, border, font, opacity, rotation, visual classes) of the selection", "copia o estilo (cores, borda, fonte, opacidade, rotação, classes visuais) do selecionado"],
       "help.k.pastestyle": ["pastes the style onto the selection (position, size, layer and id do not change)", "cola o estilo nos selecionados (posição, tamanho, camada e id não mudam)"],
       "help.k.layers": ["bring to front / send to back (Ctrl+] / [: one layer)", "traz para a frente / envia para trás (Ctrl+] / [: uma camada)"],
@@ -322,6 +323,15 @@
       "org.done.order": ["slide order changed", "ordem dos slides mudada"],
       "org.done.tail": [" (Ctrl+Z undoes). Save to write it to the .qmd.", " (Ctrl+Z desfaz). Grave para levar ao .qmd."],
       "sel.lasso-empty": ["No element inside the box.", "Nenhum elemento dentro da caixa."],
+      "sel.resizing": ["{n} elements — {w} × {h}", "{n} elementos — {w} × {h}"],
+      "clip.need": ["Select what you want to copy first (a slide title cannot be copied).", "Selecione antes o que quer copiar (o título do slide não pode ser copiado)."],
+      "clip.none": ["Nothing copied yet: select something and press Ctrl+C.", "Nada copiado ainda: selecione algo e aperte Ctrl+C."],
+      "clip.copied.1": ["Copied. Go to any slide and press Ctrl+V.", "Copiado. Vá a qualquer slide e aperte Ctrl+V."],
+      "clip.copied.n": ["{n} elements copied. Go to any slide and press Ctrl+V.", "{n} elementos copiados. Vá a qualquer slide e aperte Ctrl+V."],
+      "clip.cut.1": ["Cut. Go to any slide and press Ctrl+V (Ctrl+Z undoes).", "Recortado. Vá a qualquer slide e aperte Ctrl+V (Ctrl+Z desfaz)."],
+      "clip.cut.n": ["{n} elements cut. Go to any slide and press Ctrl+V (Ctrl+Z undoes).", "{n} elementos recortados. Vá a qualquer slide e aperte Ctrl+V (Ctrl+Z desfaz)."],
+      "clip.pasted.1": ["Pasted.", "Colado."],
+      "clip.pasted.n": ["{n} elements pasted.", "{n} elementos colados."],
       "sel.moving": ["{n} elements — x {x} · y {y}", "{n} elementos — x {x} · y {y}"],
 
       // ---- janela de texto ---------------------------------------------------------------
@@ -1395,6 +1405,32 @@
       const ins = x.b + 1 + p[0].length;
       return cod.slice(0, ins) + `head(${n}) |>` + (p[1] ? "\n" + p[2] : " ") + cod.slice(ins);
     }
+
+    // ---- cópias -------------------------------------------------------------
+    // tira o recuo comum a todas as linhas (um bloco que estava dentro de uma
+    // lista e vai para o slide: com 4 espaços, viraria código)
+    function semRecuo(texto) {
+      const ls = linhasDe(texto || "");
+      const n = Math.min(...ls.filter((l) => !vazia(l)).map((l) => /^ */.exec(l)[0].length));
+      return Number.isFinite(n) && n > 0 ? ls.map((l) => l.slice(Math.min(n, /^ */.exec(l)[0].length))).join("\n") : ls.join("\n");
+    }
+    // tira o nome dos chunks ({r nome} e #| label:): dois iguais no mesmo
+    // .qmd param o render
+    function semNomesDeChunk(texto) {
+      let cerca = null;
+      const out = [];
+      for (const l of linhasDe(texto || "")) {
+        if (cerca) {
+          if (new RegExp("^\\s*" + cerca + "`*\\s*$").test(l)) cerca = null;
+          else if (/^\s*(?:#|\/\/|--|%%)\|\s*label\s*:/.test(l)) continue;
+          out.push(l);
+          continue;
+        }
+        const m = /^(\s*(`{3,})\s*\{[A-Za-z]\w*)(.*)$/.exec(l);
+        if (m) { cerca = m[2]; out.push(m[1] + m[3].replace(/^(?:\s+|\s*,\s*)[^\s,=}]+\s*(?=[,}])/, "")); } else out.push(l);
+      }
+      return out.join("\n");
+    }
   // [src/fonte-tabelas-r.js] Fonte: colunas, ordem e casas decimais das tabelas do R (o encadeamento do chunk e a prévia a partir do catálogo). Sem DOM.
     // ---- o encadeamento do chunk ----------------------------------------------
     //   tab("2a") |>
@@ -1710,6 +1746,55 @@
       return out;
     }
 
+    // ---- redimensionar vários juntos ----------------------------------------
+    // item: caixa + { graus, linha, imagem, temAltura }. O que se vê dele: numa
+    // linha, as pontas; num elemento girado, a caixa em volta do desenho.
+    function extremos(it) {
+      if (it.linha) {
+        const { a, b } = pontasDaLinha(it, it.graus);
+        return { left: Math.min(a.x, b.x), top: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) };
+      }
+      const r = (it.graus || 0) * Math.PI / 180, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r));
+      const width = it.width * c + it.height * s, height = it.width * s + it.height * c;
+      return { left: it.left + (it.width - width) / 2, top: it.top + (it.height - height) / 2, width, height };
+    }
+    const caixaDoGrupo = (itens) => caixaEnvolvente(itens.map(extremos));
+    // Esticar só na largura (h) ou só na altura (v) deformaria uma imagem e
+    // entortaria um elemento girado; na altura, também não vale para quem não
+    // tem height=. Pelos cantos (na proporção), sempre dá.
+    function ladosDoGrupo(itens) {
+      const b = caixaDoGrupo(itens), reto = (it) => !it.graus && !it.imagem;
+      return {
+        h: b.width >= 1 && itens.every((it) => it.linha || reto(it)),
+        v: b.height >= 1 && itens.every((it) => it.linha || (reto(it) && it.temAltura)),
+      };
+    }
+    // qual: n s e w ne nw se sw; dx, dy: quanto a alça andou. O lado oposto
+    // fica parado e ninguém fica menor que TAMANHO_MINIMO.
+    const TAMANHO_MINIMO = 12;
+    function escalarGrupo(itens, qual, dx, dy) {
+      const b = caixaDoGrupo(itens);
+      const fx = b.width >= 1 ? (b.width + (qual.includes("w") ? -dx : dx)) / b.width : null;
+      const fy = b.height >= 1 ? (b.height + (qual.includes("n") ? -dy : dy)) / b.height : null;
+      const caixas = itens.filter((it) => !it.linha), linhas = itens.filter((it) => it.linha);
+      const piso = (...ks) => Math.min(1, Math.max(0.05, ...caixas.flatMap((it) => ks.map((k) => TAMANHO_MINIMO / Math.max(1, it[k])))));
+      let sx = 1, sy = 1;
+      if (qual.length === 2) {
+        const fs = [fx, fy].filter((f) => f !== null);
+        sx = sy = Math.max(piso("width", "height"), ...linhas.map((it) => Math.min(1, TAMANHO_MINIMO / Math.max(1, it.width))), ...(fs.length ? fs : [1]));
+      } else if (/[ew]/.test(qual)) sx = fx === null ? 1 : Math.max(piso("width"), fx);
+      else sy = fy === null ? 1 : Math.max(piso("height"), fy);
+      const ox = qual.includes("w") ? b.left + b.width : b.left, oy = qual.includes("n") ? b.top + b.height : b.top;
+      const ponto = (x, y) => ({ x: ox + (x - ox) * sx, y: oy + (y - oy) * sy });
+      return itens.map((it) => {
+        if (it.linha) {
+          const { a, b: z } = pontasDaLinha(it, it.graus);
+          return Object.assign({}, it, caixaDaLinha(ponto(a.x, a.y), ponto(z.x, z.y), it.height));
+        }
+        const c = ponto(it.left + it.width / 2, it.top + it.height / 2), width = it.width * sx, height = it.height * sy;
+        return Object.assign({}, it, { left: c.x - width / 2, top: c.y - height / 2, width, height });
+      });
+    }
     // [src/fonte-formas.js] Fonte: formas simples (+ Forma), rotação, opacidade e copiar/colar estilo (contas puras, sem DOM).
     // ---- formas: ::: {.absolute .se-shape .se-rect left=… top=… …} --------
     // A forma é um bloco ::: vazio; o desenho vem do slide-editor.css (que
@@ -1932,6 +2017,7 @@
       arredondarR, formatarColunaR, temCasas, aplicarEncadeamento, celulasColadas,
       FUNCOES_TABELA_R, FUNCAO_DADOS_R, reChamada,
       MODOS_ALINHAR, caixaEnvolvente, alinhar, distribuir, igualarTamanho,
+      extremos, caixaDoGrupo, ladosDoGrupo, escalarGrupo, semRecuo, semNomesDeChunk,
       FORMAS, CLASSE_FORMA, CLASSE_FORMA_ANTIGA, nomeForma, TAMANHO_FORMA, VAR_FORMA, VAR_FORMA_ANTIGA,
       formaDe, formaAntiga, varsForma, varFormaDe, atributosForma, markdownForma,
       caixaDoArrasto, travarAngulo, pontasDaLinha, caixaDaLinha, girarAte,
@@ -2016,6 +2102,7 @@
     qmdPartes: null,
     popup: null,
     desenho: null,   // forma escolhida no + Forma, à espera do arrasto no slide
+    copiados: null,  // Ctrl+C: { lista, vezes } (ver copiar.js)
     arrasto: null,   // { cancelar } enquanto se desenha, gira ou puxa uma ponta
   };
 
@@ -2062,6 +2149,11 @@
     }
     for (const pilha of [E.pilha, E.refeitos]) {
       for (const passo of pilha) for (const [r, st] of passo) { ver(st); if (r.urlOriginal) vivas.add(r.urlOriginal); }
+    }
+    for (const c of (E.copiados && E.copiados.lista) || []) {
+      ver(c.estado);
+      if (c.urlOriginal) vivas.add(c.urlOriginal);
+      [c.el, ...c.el.querySelectorAll("[src]")].forEach((x) => { if (x.hasAttribute("src")) vivas.add(x.getAttribute("src")); });
     }
     document.querySelectorAll("img[src^='blob:'], iframe[src^='blob:']").forEach((x) => vivas.add(x.getAttribute("src")));
     return vivas;
@@ -2443,8 +2535,8 @@
     const el = r.el;
     if (!el || !["titulo", "div", "texto", "lista", "citacao", "tabela", "tabela-r"].includes(r.tipo)) return;
     const corpo = r.estado.corpo;
-    if (corpo === null) {
-      // volta ao que o Quarto gerou
+    if (corpo === null || corpo === r.clonado) {
+      // volta ao que o Quarto gerou (numa cópia, ao que foi copiado)
       if (r.filhosOriginais) {
         el.replaceChildren(...r.filhosOriginais);
         r.filhosOriginais = null;
@@ -2452,7 +2544,7 @@
       return;
     }
     if (!r.filhosOriginais) {
-      r.imagensConhecidas = imagensConhecidas(el);
+      r.imagensConhecidas = new Map([...(r.imagensConhecidas || []), ...imagensConhecidas(el)]);
       r.filhosOriginais = [...el.childNodes];
     }
     if (r.tipo === "tabela" || r.tipo === "tabela-r") { pintarTabela(r, corpo); return; }
@@ -2563,10 +2655,11 @@
     const el = r.el;
     if (!r.srcPagina) r.srcPagina = el.getAttribute("src") || el.getAttribute("data-src") || undefined;
     const v = Fonte.valor(r.estado.attrs, "recorte");
-    const o = Fonte.valor(r.orig.attrs, "recorte");
+    // o recorte que a imagem da página já tem (numa cópia, o do original)
+    const o = r.recorteDaPagina !== undefined ? r.recorteDaPagina : Fonte.valor(r.orig.attrs, "recorte");
     const trocada = !!r.estado.url && r.estado.url !== r.orig.url;
     // sem recorte no .qmd, a imagem da página já é o arquivo original
-    const base = r.estado.url || r.urlOriginal || (!r.novo && o === null ? r.srcPagina : null);
+    const base = r.estado.url || r.urlOriginal || ((!r.novo || r.recorteDaPagina !== undefined) && o === null ? r.srcPagina : null);
     if (!base || (!SUPORTA_RECORTE_CSS && !trocada)) {
       mostrarSrc(el, r.srcPagina);
       el.style.objectViewBox = "";
@@ -2862,6 +2955,7 @@
       ["E", "help.k.e"], ["help.key.click", "help.k.click"], ["help.key.shiftclick", "help.k.shiftclick"],
       ["help.key.lasso", "help.k.lasso"], ["help.key.drag", "help.k.drag"], ["help.key.handles", "help.k.handles"], ["help.key.arrows", "help.k.arrows"],
       ["help.key.enter", "help.k.enter"], ["Esc", "help.k.esc"], ["Delete", "help.k.delete"], ["Ctrl+D", "help.k.dup"],
+      ["Ctrl+C / X / V", "help.k.clip"],
       ["I", "help.k.i"], ["bar.forma", "help.k.shape"], ["Ctrl+Alt+C", "help.k.copystyle"], ["Ctrl+Alt+V", "help.k.pastestyle"],
       ["Ctrl+Shift+] / [", "help.k.layers"], ["N", "help.k.newslide"], ["O", "help.k.o"], ["Ctrl+Z / Ctrl+Y", "help.k.undo"],
       ["Ctrl+S", "help.k.save"], ["Ctrl+Shift+K", "help.k.render"],
@@ -2879,11 +2973,13 @@
   function desenharSelecao() {
     const vivo = (r) => r && r.el && r.el.isConnected && !r.estado.apagado;
     const lista = E.ativo ? E.selecao.filter(vivo) : [];
-    // vários: um destaque por elemento (sem alças, para não haver dúvida de
-    // qual se redimensiona); a âncora (o primeiro) com traço mais forte
+    // vários: um destaque por elemento, a âncora (o primeiro) com traço mais
+    // forte, e uma caixa em volta de todos, com as alças
     caixasMulti.forEach((c, i) => { if (lista.length < 2 || i >= lista.length) c.style.display = "none"; });
     if (lista.length > 1) {
-      caixa.style.display = "none";
+      const grupo = desenharCaixaDoGrupo(lista);
+      caixa.classList.toggle("ed-grupo", grupo);
+      if (!grupo) caixa.style.display = "none";
       lista.forEach((r, i) => {
         const c = caixasMulti[i] || (caixasMulti[i] = criar("div", "ed-caixa-multi", camada));
         const b = r.el.getBoundingClientRect();
@@ -2897,6 +2993,7 @@
       });
       return;
     }
+    caixa.classList.remove("ed-grupo");
     const r = lista[0];
     if (!r) { caixa.style.display = "none"; return; }
     // girado: a caixa gira junto (alças no eixo do elemento)
@@ -3095,6 +3192,7 @@
       e.stopPropagation();
       const qual = alca.dataset.alca;
       if (qual === "girar") girar(e);
+      else if (multipla()) redimensionarGrupo(e, qual);
       else if (qual === "ponta-a" || qual === "ponta-b") puxarPonta(e, qual.slice(-1));
       else redimensionar(e, qual);
       return;
@@ -3344,6 +3442,13 @@
     }
     if (e.ctrlKey || e.metaKey) {
       const kk = k.toLowerCase();
+      if (/^[cxv]$/.test(kk) && !e.shiftKey) {
+        // texto marcado na ajuda ou no inspetor: a cópia é do navegador
+        if (kk !== "v" && (!E.selecao.length || String(window.getSelection()))) return;
+        parar();
+        if (kk === "c") copiarSel(); else if (kk === "x") recortarSel(); else colarSel();
+        return;
+      }
       if (kk === "z" && !e.shiftKey) desfazer();
       else if (kk === "y" || (kk === "z" && e.shiftKey)) refazer();
       else if (kk === "s") acoes.salvar();
@@ -3484,31 +3589,6 @@
     return aplicarCaixas(lista, (gs) => Fonte.igualarTamanho(gs, qual), t("align.size.done"));
   }
 
-  // cópia de um bloco ou imagem, logo depois dele (sem passo de desfazer:
-  // quem chama junta todas as cópias num passo só)
-  function duplicarUm(o) {
-    const el = o.el.cloneNode(true);
-    el.querySelectorAll("[data-ed]").forEach((x) => x.removeAttribute("data-ed"));
-    el.classList.remove("ed-apagado");
-    o.el.after(el);
-    const estado = clonar(o.estado);
-    estado.apagado = false;
-    if (o.tipo === "div" && estado.corpo === null) estado.corpo = o.novo ? "" : corpoDaFonte(o);
-    const r = novoRegistro({
-      tipo: o.tipo, el, sec: slideDe(o), estado,
-      orig: { attrs: [], corpo: null, apagado: true },
-      ancora: o.novo ? o.ancora : { reg: o },
-      srcFonte: o.srcFonte, alt: o.alt, urlOriginal: o.urlOriginal,
-    });
-    el.dataset.ed = r.id;
-    if (ehPosicionado(r)) {
-      const g = geometria(o);
-      definirPosicao(r, g.left + 24, g.top + 24);
-    }
-    pintar(r);
-    return r;
-  }
-
   // slide sem ligação ao .qmd (ou slide novo ainda não gravado)
   function avisarSlideSemLigacao(sec) {
     mensagem(sec && sec.classList.contains("ed-slide-novo") ? t("act.slide-new-unsaved") : t("act.slide-unlinked"), "erro");
@@ -3564,7 +3644,7 @@
       const lista = E.selecao.filter((o) => (o.tipo === "div" || o.tipo === "img") && o.el && !o.estado.apagado);
       if (!lista.length) return;
       const novos = lista.map(duplicarUm);
-      confirmar(novos.map((r) => [r, Object.assign(clonar(r.estado), { apagado: true })]));
+      confirmar(passoDeNovos(novos));
       definirSelecao(novos);
       mensagem(tn("act.duplicated", novos.length), "info");
     },
@@ -3625,6 +3705,107 @@
       if (escolhido) await trocarImagem(r, escolhido.arquivo, escolhido.alca);
     },
   };
+
+  // [src/copiar.js] Copiar, recortar, colar (Ctrl+C / Ctrl+X / Ctrl+V) e duplicar elementos.
+  // =========================================================================
+  // Copiar e colar elementos, no mesmo slide ou em outro
+  // =========================================================================
+  // Uma cópia é um retrato: o que se fizer com o original depois (mover,
+  // apagar, salvar) não muda o que vai ser colado. E.copiados = { lista, vezes }
+  const COPIAVEIS = ["div", "img", "texto", "lista", "citacao", "tabela", "tabela-r"];
+  const podeCopiar = (r) => !!r && COPIAVEIS.includes(r.tipo) && !!r.el && !r.estado.apagado;
+
+  function copiaDe(o) {
+    const el = o.el.cloneNode(true);
+    const estado = clonar(o.estado);
+    const imagens = new Map([...(o.imagensConhecidas || []), ...imagensConhecidas(o.el)]);
+    [el, ...el.querySelectorAll("*")].forEach((x) => { x.removeAttribute("data-ed"); x.classList.remove("ed-apagado"); });
+    if (o.tipo !== "img") estado.corpo = Fonte.semRecuo(corpoAtual(o) || "");
+    const g = ehPosicionado(o) ? geometria(o) : null;
+    return {
+      // a tabela do R colada é igual à que se acrescenta por "Do R…"
+      tipo: o.tipo === "tabela-r" ? "tabela" : o.tipo, el, estado, imagens, origem: o, sec: slideDe(o), g,
+      // dentro de outro bloco posicionado, left/top não são os do slide
+      dentro: !!g && o.el.offsetParent !== slideDe(o),
+      html: o.html, srcFonte: o.srcFonte, alt: o.alt, urlOriginal: o.urlOriginal, srcPagina: o.srcPagina,
+      recorteDaPagina: o.recorteDaPagina !== undefined ? o.recorteDaPagina : o.novo ? undefined : Fonte.valor(o.orig.attrs, "recorte"),
+    };
+  }
+  // Põe na página um registro novo a partir da cópia (sem passo de desfazer).
+  // `por(el)` põe o elemento no lugar; `desloca`: px para baixo e para a
+  // direita. Se o original continua lá, a cópia vai sem o #id e sem o nome
+  // dos chunks do R: repetidos, o Quarto não renderiza.
+  function porCopia(c, sec, ancora, por, desloca) {
+    const el = c.el.cloneNode(true);
+    const estado = clonar(c.estado);
+    estado.apagado = false;
+    const o = c.origem;
+    if (c.colada || (E.regs.get(o.id) === o && !o.estado.apagado)) {
+      if (typeof estado.corpo === "string") estado.corpo = Fonte.semNomesDeChunk(estado.corpo);
+      estado.attrs = estado.attrs.filter((x) => !x.startsWith("#"));
+      [el, ...el.querySelectorAll("[id]")].forEach((x) => x.removeAttribute("id"));
+    }
+    por(el);
+    const r = novoRegistro({
+      tipo: c.tipo, el, sec, estado, ancora,
+      orig: { attrs: [], corpo: null, apagado: true },
+      srcFonte: c.srcFonte, alt: c.alt, urlOriginal: c.urlOriginal, srcPagina: c.srcPagina, recorteDaPagina: c.recorteDaPagina,
+      html: c.html, imagensConhecidas: c.imagens,
+      clonado: estado.corpo, // a prévia é a própria cópia, até se editar o texto
+    });
+    el.dataset.ed = r.id;
+    if (c.g && (desloca || c.dentro)) definirPosicao(r, c.g.left + desloca, c.g.top + desloca);
+    pintar(r);
+    return r;
+  }
+  const passoDeNovos = (novos) => novos.map((r) => [r, Object.assign(clonar(r.estado), { apagado: true })]);
+
+  // cópia de um bloco ou imagem, logo depois dele
+  function duplicarUm(o) {
+    return porCopia(copiaDe(o), slideDe(o), o.novo ? o.ancora : { reg: o }, (el) => o.el.after(el), 24);
+  }
+
+  function copiarSel(silencio) {
+    const lista = E.selecao.filter(podeCopiar);
+    if (!lista.length) { mensagem(t("clip.need"), "aviso"); return false; }
+    // na ordem do slide, para quem está na frente continuar na frente
+    lista.sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    E.copiados = { lista: lista.map(copiaDe), vezes: new Map() };
+    // também como texto, para colar no .qmd aberto em outro programa
+    try {
+      const md = E.copiados.lista.map((c) => linhasNovas(c).join("\n")).join("\n\n") + "\n";
+      if (navigator.clipboard) navigator.clipboard.writeText(md).catch(() => { /* sem permissão: só no editor */ });
+    } catch { /* idem */ }
+    if (!silencio) mensagem(tn("clip.copied", lista.length), "ok");
+    return true;
+  }
+  function recortarSel() {
+    if (!copiarSel(true)) return false;
+    const n = E.copiados.lista.length;
+    const antes = antesDe(E.copiados.lista.map((c) => c.origem));
+    for (const [r] of antes) { r.estado.apagado = true; pintar(r); }
+    confirmar(antes);
+    selecionar(null);
+    mensagem(tn("clip.cut", n), "ok");
+    return true;
+  }
+  function colarSel() {
+    if (!E.copiados) { mensagem(t("clip.none"), "aviso"); return false; }
+    const sec = slideAtual(), rs = regDoSlide(sec);
+    if (!rs) { avisarSlideSemLigacao(sec); return false; }
+    const { lista, vezes } = E.copiados;
+    // no slide de onde veio (ou colando de novo), um pouco para o lado, para
+    // não ficar escondida em cima da outra; em outro slide, no mesmo lugar
+    const vivo = (c) => E.regs.get(c.origem.id) === c.origem && !c.origem.estado.apagado;
+    const n = vezes.has(sec) ? vezes.get(sec) : lista.some((c) => c.sec === sec && vivo(c)) ? 1 : 0;
+    vezes.set(sec, n + 1);
+    const novos = lista.map((c) => porCopia(c, sec, { slide: rs }, (el) => sec.appendChild(el), 24 * n));
+    lista.forEach((c) => { c.colada = true; });
+    confirmar(passoDeNovos(novos));
+    definirSelecao(novos);
+    mensagem(tn("clip.pasted", novos.length), "ok");
+    return true;
+  }
 
   // [src/formas.js] + Forma (retângulo, círculo, linha, seta), aparência (cor, espessura, preenchimento, opacidade, rotação) e copiar/colar estilo.
   // =========================================================================
@@ -3917,6 +4098,74 @@
       mensagem(descrever(r, false), "info", true);
     }, (cancelado) => {
       desenharGuias(r, null, null);
+      if (cancelado) { voltarAntes(antes); return; }
+      confirmar(antes);
+      atualizarBarra();
+    });
+  }
+
+  // [src/grupo.js] Redimensionar vários elementos juntos.
+  // =========================================================================
+  // Seleção múltipla: uma caixa em volta dos .absolute, com alças
+  // =========================================================================
+  // As contas são do Fonte (caixaDoGrupo, ladosDoGrupo, escalarGrupo). Um
+  // item é a caixa do elemento (px do slide, já com a margem) e o que a
+  // conta precisa saber dele.
+  function itensDoGrupo(lista) {
+    return lista.map((r) => {
+      const g = geometria(r), cs = getComputedStyle(r.el);
+      const mx = parseFloat(cs.marginLeft) || 0, my = parseFloat(cs.marginTop) || 0;
+      return {
+        r, g, mx, my, left: g.left + mx, top: g.top + my, width: g.width, height: g.height,
+        graus: Fonte.rotacaoDe(Fonte.valor(r.estado.attrs, "style")), linha: ehLinha(r), imagem: r.tipo === "img",
+        temAltura: Fonte.valor(r.estado.attrs, "height") !== null,
+      };
+    });
+  }
+  // a caixa com as alças; devolve false se não há o que redimensionar junto
+  function desenharCaixaDoGrupo(lista) {
+    const soltos = lista.filter(ehPosicionado);
+    if (soltos.length < 2) return false;
+    const itens = itensDoGrupo(soltos), b = Fonte.caixaDoGrupo(itens), lados = Fonte.ladosDoGrupo(itens);
+    const s = slideDe(soltos[0]).getBoundingClientRect(), k = escala();
+    Object.assign(caixa.style, { display: "block", left: s.left + b.left * k + "px", top: s.top + b.top * k + "px", width: b.width * k + "px", height: b.height * k + "px", transform: "" });
+    for (const h of caixa.querySelectorAll(".ed-alca")) {
+      const a = h.dataset.alca;
+      const ver = a === "e" || a === "w" ? lados.h : a === "n" || a === "s" ? lados.v : /^[ns][ew]$/.test(a);
+      h.style.display = ver ? "block" : "none";
+    }
+    return true;
+  }
+  function redimensionarGrupo(e, qual) {
+    const lista = E.selecao.filter((r) => ehPosicionado(r) && r.el && r.el.isConnected && !r.estado.apagado);
+    if (lista.length < 2) return;
+    const sec = slideDe(lista[0]), itens = itensDoGrupo(lista), b0 = Fonte.caixaDoGrupo(itens);
+    const p0 = pontoNoSlide(e, sec), ima = linhasDeIma(lista[0], lista), antes = antesDe(lista);
+    acompanhar(e, (ev) => {
+      const p = pontoNoSlide(ev, sec);
+      let dx = p.x - p0.x, dy = p.y - p0.y, gx = null, gy = null;
+      // ímã só nos lados: num canto a proporção manda (Alt desliga)
+      if (qual.length === 1 && !ev.altKey) {
+        if (/[ew]/.test(qual)) { const l = b0.left + (qual === "e" ? b0.width : 0), ix = imantar(ima.xs, l + dx, 0); dx = ix.pos - l; gx = ix.guia; }
+        else { const l = b0.top + (qual === "s" ? b0.height : 0), iy = imantar(ima.ys, l + dy, 0); dy = iy.pos - l; gy = iy.guia; }
+      }
+      const novas = Fonte.escalarGrupo(itens, qual, dx, dy);
+      itens.forEach((it, i) => {
+        const r = it.r, n = novas[i];
+        r.estado = clonar(antes[i][1]); // sempre a partir do começo do arrasto
+        // sem height= no .qmd, a altura é a do conteúdo (ou a da proporção)
+        definirCaixa(r, it.g, { left: n.left - it.mx, top: n.top - it.my, width: n.width, height: it.temAltura ? n.height : it.g.height });
+        if (it.linha && Math.abs(n.graus - it.graus) > 0.02) {
+          r.estado.attrs = Fonte.definir(r.estado.attrs, "style", Fonte.comRotacao(Fonte.valor(r.estado.attrs, "style"), n.graus));
+        }
+        pintar(r);
+      });
+      desenharGuias(lista[0], gx, gy);
+      desenharSelecao();
+      const b = Fonte.caixaDoGrupo(novas);
+      mensagem(t("sel.resizing", { n: lista.length, w: redondo(b.width), h: redondo(b.height) }), "info", true);
+    }, (cancelado) => {
+      desenharGuias(lista[0], null, null);
       if (cancelado) { voltarAntes(antes); return; }
       confirmar(antes);
       atualizarBarra();
@@ -5081,7 +5330,7 @@
   async function urlOriginal(r) {
     if (r.estado.url) return r.estado.url;
     if (r.urlOriginal) return r.urlOriginal;
-    const recorteNaFonte = !r.novo && Fonte.valor(r.orig.attrs, "recorte") !== null;
+    const recorteNaFonte = r.recorteDaPagina !== undefined ? r.recorteDaPagina !== null : !r.novo && Fonte.valor(r.orig.attrs, "recorte") !== null;
     if (!recorteNaFonte) return r.srcPagina !== undefined && r.srcPagina !== null ? r.srcPagina : (r.el.currentSrc || r.el.src); // o que está na página já é o original
     if (!TEM_PASTAS && !E.raiz) throw new Error(t("crop.need-fs"));
     const arq = await arquivoDoProjeto(Fonte.srcLimpo(r.srcFonte));
@@ -6392,7 +6641,7 @@
   // Salvar
   // =========================================================================
   function linhasNovas(r) {
-    if (r.tipo === "tabela") return Fonte.linhasDe(r.estado.corpo || "");
+    if (["tabela", "texto", "lista", "citacao"].includes(r.tipo)) return Fonte.linhasDe(r.estado.corpo || "");
     if (r.tipo === "slide") {
       const ls = Fonte.linhasDe(r.estado.corpo || "");
       while (ls.length && Fonte.vazia(ls[ls.length - 1])) ls.pop();
@@ -6527,6 +6776,7 @@
           continue;
         }
         r.novo = false;
+        if (r.tipo !== "slide") r.clonado = undefined; // o que está na página passa a valer
         r.ini = p.ini; r.fim = p.fim; r.k = 0;
         if (r.tipo === "img") { const im = Fonte.imagens(linhas[r.ini])[0]; r.srcFonte = im ? im.src : r.srcFonte; }
         if (r.tipo === "slide") {
@@ -6828,6 +7078,7 @@
     window.__slideEditor.api = { Fonte, E, montarMudancas, aplicar: (base) => Fonte.aplicar(base, montarMudancas(), []), ligar, desligar, acoes, fonte: () => fonte, caminhoParaImagem,
       planejarGravacao, salvar, pintar, desfazer, refazer, urls: () => [...URLS], criarUrl, coletarUrls,
       selecionar, definirSelecao, alinharSelecao, distribuirSelecao, igualarSelecao, mudarCabecalho,
+      copiarSel, recortarSel, colarSel,
       inserirForma, comecarDesenho, copiarEstiloSel, colarEstiloSel, trocarTema, aplicarTema, geometria, mostrarInspetor };
     // voltou de um "Renderizar": continua no modo de edição
     let reabrir = null;

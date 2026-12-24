@@ -14,6 +14,7 @@
       arredondarR, formatarColunaR, temCasas, aplicarEncadeamento, celulasColadas,
       FUNCOES_TABELA_R, FUNCAO_DADOS_R, reChamada,
       MODOS_ALINHAR, caixaEnvolvente, alinhar, distribuir, igualarTamanho,
+      extremos, caixaDoGrupo, ladosDoGrupo, escalarGrupo, semRecuo, semNomesDeChunk,
       FORMAS, CLASSE_FORMA, CLASSE_FORMA_ANTIGA, nomeForma, TAMANHO_FORMA, VAR_FORMA, VAR_FORMA_ANTIGA,
       formaDe, formaAntiga, varsForma, varFormaDe, atributosForma, markdownForma,
       caixaDoArrasto, travarAngulo, pontasDaLinha, caixaDaLinha, girarAte,

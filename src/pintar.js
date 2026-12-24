@@ -192,8 +192,8 @@
     const el = r.el;
     if (!el || !["titulo", "div", "texto", "lista", "citacao", "tabela", "tabela-r"].includes(r.tipo)) return;
     const corpo = r.estado.corpo;
-    if (corpo === null) {
-      // volta ao que o Quarto gerou
+    if (corpo === null || corpo === r.clonado) {
+      // volta ao que o Quarto gerou (numa cópia, ao que foi copiado)
       if (r.filhosOriginais) {
         el.replaceChildren(...r.filhosOriginais);
         r.filhosOriginais = null;
@@ -201,7 +201,7 @@
       return;
     }
     if (!r.filhosOriginais) {
-      r.imagensConhecidas = imagensConhecidas(el);
+      r.imagensConhecidas = new Map([...(r.imagensConhecidas || []), ...imagensConhecidas(el)]);
       r.filhosOriginais = [...el.childNodes];
     }
     if (r.tipo === "tabela" || r.tipo === "tabela-r") { pintarTabela(r, corpo); return; }
@@ -312,10 +312,11 @@
     const el = r.el;
     if (!r.srcPagina) r.srcPagina = el.getAttribute("src") || el.getAttribute("data-src") || undefined;
     const v = Fonte.valor(r.estado.attrs, "recorte");
-    const o = Fonte.valor(r.orig.attrs, "recorte");
+    // o recorte que a imagem da página já tem (numa cópia, o do original)
+    const o = r.recorteDaPagina !== undefined ? r.recorteDaPagina : Fonte.valor(r.orig.attrs, "recorte");
     const trocada = !!r.estado.url && r.estado.url !== r.orig.url;
     // sem recorte no .qmd, a imagem da página já é o arquivo original
-    const base = r.estado.url || r.urlOriginal || (!r.novo && o === null ? r.srcPagina : null);
+    const base = r.estado.url || r.urlOriginal || ((!r.novo || r.recorteDaPagina !== undefined) && o === null ? r.srcPagina : null);
     if (!base || (!SUPORTA_RECORTE_CSS && !trocada)) {
       mostrarSrc(el, r.srcPagina);
       el.style.objectViewBox = "";

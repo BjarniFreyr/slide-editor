@@ -75,7 +75,7 @@ A complete example is in [`example/slides.qmd`](example/slides.qmd)
 | Select | click (Alt+click: innermost element; Esc: enclosing block) |
 | Multiple selection | Shift+click, or drag a box on the slide background |
 | Move | drag `.absolute` elements (snaps to the slide and other elements; Alt disables; Shift: only across or only down); arrow keys = 1 px, Shift = 10 px |
-| Resize | selection handles, with the same snapping; images keep their aspect ratio, other elements with Shift on a corner |
+| Resize | selection handles, with the same snapping; images keep their aspect ratio, other elements with Shift on a corner. With several selected, the handles around the group resize them together: corners keep the proportion, sides stretch (not with images or rotated elements); text does not change font size |
 | Rotate | the round handle (Shift: every 15°; it sticks to right angles, Alt disables) |
 | Edit text | double-click or Enter: edits the markdown of that paragraph, list, quote, title or block, with a live preview |
 | Detach | takes an element out of the slide flow (makes it `.absolute`, where it is) |
@@ -89,6 +89,7 @@ A complete example is in [`example/slides.qmd`](example/slides.qmd)
 | **+ Table** | adds a table; double-click any table to edit it cell by cell (paste cells straight from a spreadsheet); in a [table made by R](#tables-made-by-r), choose columns, order and decimals |
 | **+ Slide** (**N**) | inserts a slide from your templates file ([`templates:`](#configuration-yaml)) or a blank one |
 | **Organize** (**O**) | thumbnails of all slides: drag to reorder, duplicate or delete |
+| Copy / cut / paste | Ctrl+C / Ctrl+X / Ctrl+V, on the same slide or another one, in the same position; also copied as Markdown, to paste into the `.qmd`. A copy drops the `#id` and the R chunk label while the original exists |
 | Duplicate / Delete | Ctrl+D / Delete (everything selected, one undo step) |
 | Undo / Redo | Ctrl+Z / Ctrl+Y |
 | Save | Ctrl+S (Shift+click on Save: choose another project folder) |
@@ -116,6 +117,7 @@ only copied (to `images-dir`) after asking you.
 | Esc | select the enclosing block; again, clear the selection |
 | Delete | delete |
 | Ctrl+D | duplicate |
+| Ctrl+C / Ctrl+X / Ctrl+V | copy / cut / paste elements, also across slides |
 | **I** | inspector |
 | Ctrl+Alt+C / Ctrl+Alt+V | copy / paste style |
 | Ctrl+Shift+] / [ | bring to front / send to back (Ctrl+] / [: one layer) |

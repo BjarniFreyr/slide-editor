@@ -68,7 +68,7 @@
 
       // ---- seleção e descrições ------------------------------------------------
       "sel.count": ["{n} selected", "{n} selecionados"],
-      "sel.multi.free": [" — drag or use the arrow keys to move the {n} detached ones together", " — arraste ou use as setas para mover os {n} soltos juntos"],
+      "sel.multi.free": [" — drag or use the arrow keys to move the {n} detached ones together, and the handles to resize them", " — arraste ou use as setas para mover os {n} soltos juntos, e as alças para mudar o tamanho"],
       "sel.multi.none": [" — none is .absolute: use Detach on each one to move it", " — nenhum é .absolute: use Soltar em cada um para mover"],
       "sel.multi.flow": [" ({n} in the flow stay put)", " ({n} no fluxo ficam parados)"],
       "sel.multi.hint": ["; Shift+click adds or removes; I: align and distribute", "; Shift+clique põe ou tira; I: alinhar e distribuir"],
@@ -115,7 +115,7 @@
       "help.k.lasso": ["selects what the box touches (with Shift: adds to the selection)", "seleciona o que a caixa tocar (com Shift: soma à seleção)"],
       "help.k.drag": ["moves; with several, moves all the <code>.absolute</code> ones together (Shift: only across or only down; Alt: no snapping)", "move; com vários, move todos os <code>.absolute</code> juntos (Shift: só na horizontal ou na vertical; Alt: sem ímã)"],
       "help.key.handles": ["handles", "alças"],
-      "help.k.handles": ["squares: resize (Shift on a corner: keeps the proportion); circle: rotate (Shift: every 15°); on a line or arrow, drag the ends", "quadradas: mudam o tamanho (Shift num canto: mantém a proporção); redonda: gira (Shift: de 15° em 15°); numa linha ou seta, arraste as pontas"],
+      "help.k.handles": ["squares: resize (Shift on a corner: keeps the proportion); circle: rotate (Shift: every 15°); on a line or arrow, drag the ends; with several selected, the squares resize them together", "quadradas: mudam o tamanho (Shift num canto: mantém a proporção); redonda: gira (Shift: de 15° em 15°); numa linha ou seta, arraste as pontas; com vários selecionados, as quadradas mudam o tamanho de todos juntos"],
       "help.k.arrows": ["move 1 px (Shift: 10 px); with nothing selected, change slides", "move 1 px (Shift: 10 px); sem seleção, trocam de slide"],
       "help.k.enter": ["edits the text, list or quote (&gt; ...) (on an image: crops)", "edita o texto, a lista ou a citação (&gt; ...) (na imagem: recorta)"],
       "help.k.esc": ["selects the enclosing block; again, clears the selection", "seleciona o bloco de fora; de novo, tira a seleção"],
@@ -123,6 +123,7 @@
       "help.k.dup": ["duplicates (everything selected)", "duplica (todos os selecionados)"],
       "help.k.i": ["inspector: position, size, layer, classes; with several, align, distribute and match size; with nothing selected, the slide's classes and <code>data-state</code>", "inspetor: posição, tamanho, camada, classes; com vários, alinhar, distribuir e igualar tamanho; sem seleção, classes e <code>data-state</code> do slide"],
       "help.k.shape": ["choose rectangle, circle, line or arrow and drag on the slide to draw it (Shift: equal sides, or every 15°; a click or Enter: default size; Esc cancels)", "escolha retângulo, círculo, linha ou seta e arraste no slide para desenhar (Shift: lados iguais, ou de 15° em 15°; clique ou Enter: tamanho padrão; Esc cancela)"],
+      "help.k.clip": ["copies, cuts and pastes elements, on the same slide or another one (the copy is also available as text, to paste into the .qmd)", "copia, recorta e cola elementos, no mesmo slide ou em outro (a cópia também vale como texto, para colar no .qmd)"],
       "help.k.copystyle": ["copies the style (colors, border, font, opacity, rotation, visual classes) of the selection", "copia o estilo (cores, borda, fonte, opacidade, rotação, classes visuais) do selecionado"],
       "help.k.pastestyle": ["pastes the style onto the selection (position, size, layer and id do not change)", "cola o estilo nos selecionados (posição, tamanho, camada e id não mudam)"],
       "help.k.layers": ["bring to front / send to back (Ctrl+] / [: one layer)", "traz para a frente / envia para trás (Ctrl+] / [: uma camada)"],
@@ -303,6 +304,15 @@
       "org.done.order": ["slide order changed", "ordem dos slides mudada"],
       "org.done.tail": [" (Ctrl+Z undoes). Save to write it to the .qmd.", " (Ctrl+Z desfaz). Grave para levar ao .qmd."],
       "sel.lasso-empty": ["No element inside the box.", "Nenhum elemento dentro da caixa."],
+      "sel.resizing": ["{n} elements — {w} × {h}", "{n} elementos — {w} × {h}"],
+      "clip.need": ["Select what you want to copy first (a slide title cannot be copied).", "Selecione antes o que quer copiar (o título do slide não pode ser copiado)."],
+      "clip.none": ["Nothing copied yet: select something and press Ctrl+C.", "Nada copiado ainda: selecione algo e aperte Ctrl+C."],
+      "clip.copied.1": ["Copied. Go to any slide and press Ctrl+V.", "Copiado. Vá a qualquer slide e aperte Ctrl+V."],
+      "clip.copied.n": ["{n} elements copied. Go to any slide and press Ctrl+V.", "{n} elementos copiados. Vá a qualquer slide e aperte Ctrl+V."],
+      "clip.cut.1": ["Cut. Go to any slide and press Ctrl+V (Ctrl+Z undoes).", "Recortado. Vá a qualquer slide e aperte Ctrl+V (Ctrl+Z desfaz)."],
+      "clip.cut.n": ["{n} elements cut. Go to any slide and press Ctrl+V (Ctrl+Z undoes).", "{n} elementos recortados. Vá a qualquer slide e aperte Ctrl+V (Ctrl+Z desfaz)."],
+      "clip.pasted.1": ["Pasted.", "Colado."],
+      "clip.pasted.n": ["{n} elements pasted.", "{n} elementos colados."],
       "sel.moving": ["{n} elements — x {x} · y {y}", "{n} elementos — x {x} · y {y}"],
 
       // ---- janela de texto ---------------------------------------------------------------
