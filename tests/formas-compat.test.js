@@ -148,7 +148,7 @@ describe("configuration: slide-editor.css and slide-editor.lua", () => {
     }
     assert.ok(lua.includes('meta["slide-editor"]') && lua.includes('meta["editor-de-slides"]'));
     assert.ok(lua.includes('"SLIDE_EDITOR_DEBUG"') && lua.includes('"EDITOR_DE_SLIDES_DEBUG"'));
-    assert.match(lua, /local VERSAO = "1\.1\.0"/);
+    assert.match(lua, /local VERSAO = "1\.2\.0"/);
   });
 
   test("Lua and JS resolve the language with the same rules", () => {

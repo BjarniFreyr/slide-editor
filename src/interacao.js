@@ -22,8 +22,17 @@
   function aoApertar(e) {
     if (!E.ativo || e.button !== 0) return;
     if (e.target.closest(".ed-barra, .ed-popup, .ed-ajuda, .ed-modal, .ed-inspetor, .ed-menu")) return;
+    if (E.desenho) { e.preventDefault(); e.stopPropagation(); if (!E.arrasto) desenharForma(e); return; }
     const alca = e.target.closest(".ed-alca");
-    if (alca) { e.preventDefault(); e.stopPropagation(); redimensionar(e, alca.dataset.alca); return; }
+    if (alca) {
+      e.preventDefault();
+      e.stopPropagation();
+      const qual = alca.dataset.alca;
+      if (qual === "girar") girar(e);
+      else if (qual === "ponta-a" || qual === "ponta-b") puxarPonta(e, qual.slice(-1));
+      else redimensionar(e, qual);
+      return;
+    }
     const sec = slideAtual();
     if (!sec || !sec.contains(e.target)) return;
     e.preventDefault();
@@ -32,7 +41,12 @@
     const r = escolher(e.target, e.altKey);
     // fundo do slide: caixa de seleção (sem arrastar, só tira a seleção)
     if (!r) { selecionarPorCaixa(e, e.shiftKey); return; }
-    if (e.shiftKey) { alternarNaSelecao(r); return; }
+    if (e.shiftKey) {
+      // já selecionado: arrastar move na reta; só um clique o tira da seleção
+      if (E.selecao.includes(r)) mover(e, E.selecao, r, () => alternarNaSelecao(r));
+      else alternarNaSelecao(r);
+      return;
+    }
     // num dos selecionados: arrastar move todos; um clique só fica com ele
     if (multipla() && E.selecao.includes(r)) { mover(e, E.selecao, r); return; }
     selecionar(r);
@@ -71,7 +85,8 @@
   // Move os elementos .absolute de `grupo` juntos (os do fluxo ficam). O ímã
   // vale para a caixa que envolve o grupo. Um passo só de desfazer.
   // `clicado`: com vários selecionados, um clique sem arrastar fica só com ele.
-  function mover(e, grupo, clicado) {
+  // (ou faz o que `aoClicar` disser).
+  function mover(e, grupo, clicado, aoClicar = () => selecionar(clicado)) {
     const k = escala();
     const moveis = grupo.filter((r) => ehPosicionado(r) && r.el && r.el.isConnected);
     const x0 = e.clientX, y0 = e.clientY;
@@ -85,9 +100,13 @@
       if (!moveis.length) return;
       if (!antes) antes = antesDe(moveis);
       let dx = (ev.clientX - x0) / k, dy = (ev.clientY - y0) / k, gx = null, gy = null;
+      // Shift: só na horizontal ou só na vertical
+      const soX = ev.shiftKey && Math.abs(dx) >= Math.abs(dy), soY = ev.shiftKey && !soX;
+      if (soX) dy = 0;
+      if (soY) dx = 0;
       if (!ev.altKey) {
-        const ix = imantar(ima.xs, caixa0.left + dx, caixa0.width); dx = ix.pos - caixa0.left; gx = ix.guia;
-        const iy = imantar(ima.ys, caixa0.top + dy, caixa0.height); dy = iy.pos - caixa0.top; gy = iy.guia;
+        if (!soY) { const ix = imantar(ima.xs, caixa0.left + dx, caixa0.width); dx = ix.pos - caixa0.left; gx = ix.guia; }
+        if (!soX) { const iy = imantar(ima.ys, caixa0.top + dy, caixa0.height); dy = iy.pos - caixa0.top; gy = iy.guia; }
       }
       for (const r of moveis) {
         const g = g0.get(r);
@@ -104,7 +123,7 @@
       window.removeEventListener("pointerup", aoSoltar, true);
       if (moveis.length) desenharGuias(moveis[0], null, null);
       if (antes) confirmar(antes);
-      if (!arrastou && clicado) { selecionar(clicado); return; }
+      if (!arrastou && clicado) { aoClicar(); return; }
       atualizarBarra();
     };
     window.addEventListener("pointermove", aoMover, true);
@@ -124,9 +143,17 @@
     // fim, a caixa é deslocada para o lado oposto à alça ficar parado
     const ang = Fonte.rotacaoDe(Fonte.valor(r.estado.attrs, "style")) * Math.PI / 180;
     const cos = Math.cos(ang), sin = Math.sin(ang);
+    const ima = ang ? null : linhasDeIma(r);
     const aoMover = (ev) => {
       const tx = (ev.clientX - x0) / k, ty = (ev.clientY - y0) / k;
-      const dx = tx * cos + ty * sin, dy = -tx * sin + ty * cos;
+      let dx = tx * cos + ty * sin, dy = -tx * sin + ty * cos, gx = null, gy = null;
+      // Shift num canto mantém a proporção (imagens, sempre)
+      const manter = r.tipo === "img" ? qual.length === 2 || !temAltura : ev.shiftKey && qual.length === 2;
+      // ímã no lado que se move (Alt desliga; não vale girado nem na proporção)
+      if (ima && !ev.altKey && !manter) {
+        if (/[ew]/.test(qual)) { const l = g0.left + (qual.includes("e") ? g0.width : 0), ix = imantar(ima.xs, l + dx, 0); dx = ix.pos - l; gx = ix.guia; }
+        if (/[ns]/.test(qual)) { const l = g0.top + (qual.includes("s") ? g0.height : 0), iy = imantar(ima.ys, l + dy, 0); dy = iy.pos - l; gy = iy.guia; }
+      }
       let { left, top, width, height } = g0;
       if (qual.includes("e")) width = g0.width + dx;
       if (qual.includes("w")) { width = g0.width - dx; left = g0.left + dx; }
@@ -134,9 +161,11 @@
       if (qual.includes("n")) { height = g0.height - dy; top = g0.top + dy; }
       width = Math.max(12, width);
       height = Math.max(12, height);
-      if (r.tipo === "img" && (qual.length === 2 || !temAltura)) {
-        // imagens mantêm a proporção
-        if (qual === "n" || qual === "s") width = height * razao; else height = width / razao;
+      // o lado oposto fica parado, mesmo no tamanho mínimo
+      if (qual.includes("w")) left = g0.left + g0.width - width;
+      if (qual.includes("n")) top = g0.top + g0.height - height;
+      if (manter) {
+        if (qual === "n" || qual === "s" || (r.tipo !== "img" && height * razao > width)) width = height * razao; else height = width / razao;
         if (qual.includes("w")) left = g0.left + g0.width - width;
         if (qual.includes("n")) top = g0.top + g0.height - height;
       }
@@ -158,12 +187,14 @@
       }
       r.estado.attrs = tk;
       pintar(r);
+      desenharGuias(r, gx, gy);
       desenharSelecao();
       mensagem(descrever(r, false), "info", true);
     };
     const aoSoltar = () => {
       window.removeEventListener("pointermove", aoMover, true);
       window.removeEventListener("pointerup", aoSoltar, true);
+      desenharGuias(r, null, null);
       confirmar(antes);
       atualizarBarra();
     };
@@ -181,7 +212,7 @@
   }
 
   function aoPassar(e) {
-    if (!E.ativo || e.buttons) return;
+    if (!E.ativo || e.buttons || E.desenho) return;
     const r = e.target.closest && !e.target.closest(".ed-ui") ? escolher(e.target, e.altKey) : null;
     if (!r || E.selecao.includes(r) || !r.el) { sobre.style.display = "none"; return; }
     const b = r.el.getBoundingClientRect();
@@ -189,7 +220,7 @@
   }
 
   function aoDuploClique(e) {
-    if (!E.ativo || e.target.closest(".ed-ui")) return;
+    if (!E.ativo || E.desenho || e.target.closest(".ed-ui")) return;
     const sec = slideAtual();
     if (!sec || !sec.contains(e.target)) return;
     e.preventDefault();
@@ -215,6 +246,22 @@
       return;
     }
     if (E.modal) return;
+    // no meio de um arrasto ou com uma forma escolhida para desenhar
+    // (Shift e Alt seguem para o acompanhar(), que refaz a conta na hora)
+    if (E.arrasto) {
+      if (k === "Shift" || k === "Alt") return;
+      parar();
+      if (k === "Escape") E.arrasto.cancelar();
+      return;
+    }
+    if (E.desenho && (k === "Escape" || k === "Enter")) {
+      const tipo = E.desenho;
+      parar();
+      pararDesenho();
+      if (k === "Enter") inserirForma(tipo);
+      return;
+    }
+    if (E.desenho && !/^(Shift|Control|Alt|AltGraph|Meta|CapsLock|F\d+)$/.test(k)) pararDesenho(); // outro atalho: larga a forma
     // menu do + Forma com o foco: Enter e as setas ficam com os botões dele
     if (menuFormas && menuFormas.contains(document.activeElement) && k !== "Escape") return;
     if ((k === "e" || k === "E") && semMod) { parar(); desligar(); return; }

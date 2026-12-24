@@ -55,6 +55,7 @@ const PARTES = [
   "interacao.js",
   "acoes.js",
   "formas.js",
+  "desenhar.js",
   "popup.js",
   "tabelas.js",
   "tabelas-r.js",
@@ -138,7 +139,7 @@ try {
   process.exit(1);
 }
 
-const atual = fs.existsSync(SAIDA) ? fs.readFileSync(SAIDA, "utf8") : null;
+const atual = fs.existsSync(SAIDA) ? fs.readFileSync(SAIDA, "utf8").replace(/\r\n/g, "\n") : null; // git may check it out with CRLF
 if (process.argv.includes("--check") || process.argv.includes("--checar")) {
   if (atual === codigo) { console.log(`build: ${NOME} is up to date with src/.`); process.exit(0); }
   console.error(`build: ${NOME} is out of date; run node build.mjs`);

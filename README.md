@@ -74,8 +74,9 @@ A complete example is in [`example/slides.qmd`](example/slides.qmd)
 |---|---|
 | Select | click (Alt+click: innermost element; Esc: enclosing block) |
 | Multiple selection | Shift+click, or drag a box on the slide background |
-| Move | drag `.absolute` elements (snaps to the slide and other elements; Alt disables); arrow keys = 1 px, Shift = 10 px |
-| Resize | selection handles; images keep their aspect ratio |
+| Move | drag `.absolute` elements (snaps to the slide and other elements; Alt disables; Shift: only across or only down); arrow keys = 1 px, Shift = 10 px |
+| Resize | selection handles, with the same snapping; images keep their aspect ratio, other elements with Shift on a corner |
+| Rotate | the round handle (Shift: every 15°; it sticks to right angles, Alt disables) |
 | Edit text | double-click or Enter: edits the markdown of that paragraph, list, quote, title or block, with a live preview |
 | Detach | takes an element out of the slide flow (makes it `.absolute`, where it is) |
 | Inspector (**I**) | side panel: position, size, layer, framing, classes, opacity and rotation; with several selected: align, distribute and match size; with nothing selected: the slide's classes and `data-state` |
@@ -83,7 +84,7 @@ A complete example is in [`example/slides.qmd`](example/slides.qmd)
 | **+ Text**, **+ Image** | add to the current slide; you can also drop an image file on the slide |
 | Replace image | Replace button, or drop a file **onto** an image: keeps position, size and classes |
 | Crop | double-click an image (see [limitations](#known-limitations)) |
-| **+ Shape** | rectangle, circle, line or arrow ([Shapes](#shapes)) |
+| **+ Shape** | draw a rectangle, circle, line or arrow with the mouse ([Shapes](#shapes)) |
 | Copy / paste style | Ctrl+Alt+C / Ctrl+Alt+V: colors, border, font, opacity, rotation and visual classes; never position, size, layer or id |
 | **+ Table** | adds a table; double-click any table to edit it cell by cell (paste cells straight from a spreadsheet); in a [table made by R](#tables-made-by-r), choose columns, order and decimals |
 | **+ Slide** (**N**) | inserts a slide from your templates file ([`templates:`](#configuration-yaml)) or a blank one |
@@ -155,8 +156,13 @@ such as the footer, or the output of R chunks — they are simply not editable).
 
 ## Shapes
 
-**+ Shape** adds a shape to the current slide, already `.absolute`. In the
-`.qmd` a shape is just an empty `:::` block:
+Choose a shape in **+ Shape** and drag on the slide to draw it. Rectangles and
+circles go from corner to corner (Shift: equal sides); lines and arrows from
+one end to the other (Shift: every 15°). A click without dragging, or Enter,
+adds one in the default size, and Esc cancels. Afterwards, drag a line or
+arrow by its **ends**; the others have resize handles and a round one to rotate.
+
+Shapes are `.absolute`. In the `.qmd` a shape is just an empty `:::` block:
 
 ```markdown
 ::: {.absolute .se-shape .se-rect left=180px top=260px width=420px height=240px style="--se-shape-color: #2563eb; --se-shape-fill: #dbeafe;"}
@@ -177,8 +183,8 @@ Optional text inside
 | `--se-shape-stroke` | `4px` (stroke width) |
 | `--se-shape-fill` | transparent (rectangle and circle) |
 
-Opacity and rotation are plain CSS (`opacity`, `transform: rotate(…)`), set
-from the inspector. Shapes are drawn by the extension's CSS, identically in
+Opacity and rotation are plain CSS (`opacity`, `transform: rotate(…)`), also
+available in the inspector. Shapes are drawn by the extension's CSS, identically in
 edit mode, in the slideshow and in `?print-pdf`; a rotated shape that is also
 a `.fragment` keeps its rotation while editing.
 

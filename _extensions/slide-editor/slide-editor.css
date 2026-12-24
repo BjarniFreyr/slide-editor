@@ -121,6 +121,19 @@ html:not(.ed-editando) .ed-camada { display: none; }
 .ed-alca-se { left: 100%; top: 100%; cursor: nwse-resize; }
 .ed-alca-ne { left: 100%; top: 0; cursor: nesw-resize; }
 .ed-alca-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.ed-alca-girar {
+  left: 50%; top: -26px; width: 13px; height: 13px; margin: -7px 0 0 -7px; border-radius: 50%; cursor: grab;
+}
+.ed-alca-girar::before { /* a haste até a caixa */
+  content: ""; position: absolute; left: 50%; top: 100%; height: 17px; border-left: 1.5px solid var(--ed-cor); pointer-events: none;
+}
+.ed-girar-embaixo .ed-alca-girar { top: calc(100% + 26px); }
+.ed-girar-embaixo .ed-alca-girar::before { top: auto; bottom: 100%; }
+.ed-alca-ponta-a, .ed-alca-ponta-b { top: 50%; width: 13px; height: 13px; margin: -7px 0 0 -7px; border-radius: 50%; cursor: crosshair; }
+.ed-alca-ponta-a { left: 0; }
+.ed-alca-ponta-b { left: 100%; }
+html.ed-girando, html.ed-girando * { cursor: grabbing !important; }
+html.ed-desenhando .reveal, html.ed-desenhando .reveal .slides section, html.ed-desenhando .reveal .slides section * { cursor: crosshair !important; }
 .ed-rotulo {
   position: absolute; left: -2px; bottom: 100%; margin-bottom: 4px;
   background: var(--ed-cor); color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 3px;

@@ -110,6 +110,11 @@
       "shape.circulo": ["circle", "círculo"],
       "shape.linha": ["line", "linha"],
       "shape.seta": ["arrow", "seta"],
+      "shape.draw": ["Drag on the slide to draw the {forma} (Shift: equal sides). A click or Enter adds one in the default size; Esc cancels.", "Arraste no slide para desenhar: {forma} (Shift: lados iguais). Um clique ou Enter põe uma do tamanho padrão; Esc cancela."],
+      "shape.draw-line": ["Drag from one end to the other to draw the {forma} (Shift: every 15°). A click or Enter adds one in the default size; Esc cancels.", "Arraste de uma ponta à outra para desenhar: {forma} (Shift: de 15° em 15°). Um clique ou Enter põe uma do tamanho padrão; Esc cancela."],
+      "shape.end.tip": ["Drag this end (Shift: every 15°; Alt: no snapping)", "Arraste esta ponta (Shift: de 15° em 15°; Alt: sem ímã)"],
+      "rotate.tip": ["Rotate (Shift: every 15°; Alt: no snapping)", "Girar (Shift: de 15° em 15°; Alt: sem ímã)"],
+      "rotate.live": ["rotation: {graus}°", "rotação: {graus}°"],
 
       // ---- mensagens gerais ------------------------------------------------------
       "msg.edit-on": ["Edit mode: click an element to select it. E to leave, ? for shortcuts.", "Modo de edição: clique num elemento para selecionar. E para sair, ? para os atalhos."],
@@ -127,14 +132,16 @@
       "help.k.click": ["selects (Alt+click: the innermost element)", "seleciona (Alt+clique: o elemento mais interno)"],
       "help.k.shiftclick": ["adds to or removes from the selection (several elements of the same slide)", "põe ou tira da seleção (vários elementos do mesmo slide)"],
       "help.k.lasso": ["selects what the box touches (with Shift: adds to the selection)", "seleciona o que a caixa tocar (com Shift: soma à seleção)"],
-      "help.k.drag": ["moves; with several, moves all the <code>.absolute</code> ones together (Alt: no snapping)", "move; com vários, move todos os <code>.absolute</code> juntos (Alt: sem ímã)"],
+      "help.k.drag": ["moves; with several, moves all the <code>.absolute</code> ones together (Shift: only across or only down; Alt: no snapping)", "move; com vários, move todos os <code>.absolute</code> juntos (Shift: só na horizontal ou na vertical; Alt: sem ímã)"],
+      "help.key.handles": ["handles", "alças"],
+      "help.k.handles": ["squares: resize (Shift on a corner: keeps the proportion); circle: rotate (Shift: every 15°); on a line or arrow, drag the ends", "quadradas: mudam o tamanho (Shift num canto: mantém a proporção); redonda: gira (Shift: de 15° em 15°); numa linha ou seta, arraste as pontas"],
       "help.k.arrows": ["move 1 px (Shift: 10 px); with nothing selected, change slides", "move 1 px (Shift: 10 px); sem seleção, trocam de slide"],
       "help.k.enter": ["edits the text, list or quote (&gt; ...) (on an image: crops)", "edita o texto, a lista ou a citação (&gt; ...) (na imagem: recorta)"],
       "help.k.esc": ["selects the enclosing block; again, clears the selection", "seleciona o bloco de fora; de novo, tira a seleção"],
       "help.k.delete": ["deletes (everything selected)", "apaga (todos os selecionados)"],
       "help.k.dup": ["duplicates (everything selected)", "duplica (todos os selecionados)"],
       "help.k.i": ["inspector: position, size, layer, classes; with several, align, distribute and match size; with nothing selected, the slide's classes and <code>data-state</code>", "inspetor: posição, tamanho, camada, classes; com vários, alinhar, distribuir e igualar tamanho; sem seleção, classes e <code>data-state</code> do slide"],
-      "help.k.shape": ["rectangle, circle, line or arrow (color, stroke width, fill, opacity and rotation in the inspector)", "retângulo, círculo, linha ou seta (cor, espessura, preenchimento, opacidade e rotação no inspetor)"],
+      "help.k.shape": ["choose rectangle, circle, line or arrow and drag on the slide to draw it (Shift: equal sides, or every 15°; a click or Enter: default size; Esc cancels)", "escolha retângulo, círculo, linha ou seta e arraste no slide para desenhar (Shift: lados iguais, ou de 15° em 15°; clique ou Enter: tamanho padrão; Esc cancela)"],
       "help.k.copystyle": ["copies the style (colors, border, font, opacity, rotation, visual classes) of the selection", "copia o estilo (cores, borda, fonte, opacidade, rotação, classes visuais) do selecionado"],
       "help.k.pastestyle": ["pastes the style onto the selection (position, size, layer and id do not change)", "cola o estilo nos selecionados (posição, tamanho, camada e id não mudam)"],
       "help.k.layers": ["bring to front / send to back (Ctrl+] / [: one layer)", "traz para a frente / envia para trás (Ctrl+] / [: uma camada)"],
@@ -204,7 +211,7 @@
       "table.col": ["Column {n}", "Coluna {n}"],
 
       // ---- formas e estilo ---------------------------------------------------------
-      "shape.added": ["Shape added: {forma}. Drag to move; color, stroke and rotation in the inspector (I).", "Forma acrescentada: {forma}. Arraste para mover; cor, espessura e rotação no inspetor (I)."],
+      "shape.added": ["Shape added: {forma}. Drag to move, use the handles to change it; colors and stroke in the inspector (I).", "Forma acrescentada: {forma}. Arraste para mover e use as alças para mudar; cores e espessura no inspetor (I)."],
       "style.copy-need": ["Select a block, shape or image to copy its style.", "Selecione um bloco, forma ou imagem para copiar o estilo."],
       "style.copied": ["Style copied.", "Estilo copiado."],
       "style.copied-empty": ["Style copied (the element has no style of its own: pasting removes the style of the others).", "Estilo copiado (o elemento não tem estilo próprio: colar tira o estilo dos outros)."],
@@ -1799,6 +1806,53 @@
       return estiloCom(estilo, "transform", novo || null);
     }
 
+    // ---- desenhar, girar e puxar pontas com o mouse (px do slide) -----------
+    const PASSO_ANGULO = 15;  // com Shift
+    const IMA_ANGULO = 3;     // sem Shift: gruda em 0, 90, 180 e 270 a esta distância
+    const paraGraus = (rad) => rad * 180 / Math.PI;
+    // de onde o arrasto começou (a) até onde está (b) → a caixa da forma;
+    // `igual` (Shift): largura e altura iguais, para o lado do ponteiro
+    function caixaDoArrasto(a, b, igual) {
+      let w = b.x - a.x, h = b.y - a.y;
+      if (igual) {
+        const lado = Math.max(Math.abs(w), Math.abs(h));
+        w = w < 0 ? -lado : lado;
+        h = h < 0 ? -lado : lado;
+      }
+      return { left: Math.min(a.x, a.x + w), top: Math.min(a.y, a.y + h), width: Math.abs(w), height: Math.abs(h) };
+    }
+    // o ponto b levado ao múltiplo de 15° mais próximo em volta de a (Shift)
+    function travarAngulo(a, b) {
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const ang = Math.round(paraGraus(Math.atan2(dy, dx)) / PASSO_ANGULO) * PASSO_ANGULO * Math.PI / 180;
+      const d = dx * Math.cos(ang) + dy * Math.sin(ang);
+      return { x: a.x + d * Math.cos(ang), y: a.y + d * Math.sin(ang) };
+    }
+    // Uma linha (ou seta) é uma caixa horizontal girada em volta do centro,
+    // com o traço no meio: as pontas são o meio dos lados esquerdo e direito.
+    function pontasDaLinha(caixa, graus) {
+      const cx = caixa.left + caixa.width / 2, cy = caixa.top + caixa.height / 2;
+      const r = (graus || 0) * Math.PI / 180, dx = Math.cos(r) * caixa.width / 2, dy = Math.sin(r) * caixa.width / 2;
+      return { a: { x: cx - dx, y: cy - dy }, b: { x: cx + dx, y: cy + dy } };
+    }
+    function caixaDaLinha(a, b, altura = TAMANHO_FORMA.linha[1]) {
+      const width = Math.hypot(b.x - a.x, b.y - a.y);
+      return {
+        left: (a.x + b.x) / 2 - width / 2, top: (a.y + b.y) / 2 - altura / 2, width, height: altura,
+        graus: normalizarGraus(paraGraus(Math.atan2(b.y - a.y, b.x - a.x))),
+      };
+    }
+    // a rotação nova quando a alça, que começou em p0, vai para p (em volta de
+    // c). modo: "passo" (Shift: de 15 em 15), "livre" (Alt) ou nada (inteiros,
+    // grudando nos ângulos retos)
+    function girarAte(graus0, c, p0, p, modo) {
+      const bruto = graus0 + paraGraus(Math.atan2(p.y - c.y, p.x - c.x) - Math.atan2(p0.y - c.y, p0.x - c.x));
+      if (modo === "passo") return normalizarGraus(Math.round(bruto / PASSO_ANGULO) * PASSO_ANGULO);
+      const reto = Math.round(bruto / 90) * 90;
+      if (modo !== "livre" && Math.abs(bruto - reto) <= IMA_ANGULO) return normalizarGraus(reto);
+      return normalizarGraus(Math.round(bruto));
+    }
+
     // ---- opacidade: opacity no style= (em %, de 0 a 100) ------------------
     function opacidadeDe(estilo) {
       const v = estiloProp(estilo, "opacity");
@@ -1880,6 +1934,7 @@
       MODOS_ALINHAR, caixaEnvolvente, alinhar, distribuir, igualarTamanho,
       FORMAS, CLASSE_FORMA, CLASSE_FORMA_ANTIGA, nomeForma, TAMANHO_FORMA, VAR_FORMA, VAR_FORMA_ANTIGA,
       formaDe, formaAntiga, varsForma, varFormaDe, atributosForma, markdownForma,
+      caixaDoArrasto, travarAngulo, pontasDaLinha, caixaDaLinha, girarAte,
       rotacaoDe, comRotacao, opacidadeDe, comOpacidade, copiarEstilo, aplicarEstilo,
       I18N, t: I18N.t,
     };
@@ -1960,6 +2015,8 @@
     qmd: null,
     qmdPartes: null,
     popup: null,
+    desenho: null,   // forma escolhida no + Forma, à espera do arrasto no slide
+    arrasto: null,   // { cancelar } enquanto se desenha, gira ou puxa uma ponta
   };
 
   // ---- utilidades -----------------------------------------------------------
@@ -2691,18 +2748,35 @@
 
   // ---- ímã: alinhar com as bordas e o centro do slide e dos vizinhos --------
   // `grupo`: os que se movem juntos (não servem de referência uns para os outros)
-  function linhasDeIma(r, grupo = [r]) {
-    const sec = slideDe(r);
+  // (r null: um ponto ou uma forma que ainda não existe, no slide `sec`)
+  function linhasDeIma(r, grupo = [r], sec = slideDe(r)) {
     const { W, H } = tamanhoDoSlide(sec);
     const xs = [0, W / 2, W], ys = [0, H / 2, H];
     for (const o of E.regs.values()) {
       if (grupo.includes(o) || !o.el || o.estado.apagado || slideDe(o) !== sec || !ehPosicionado(o)) continue;
       if (grupo.some((g) => g.el && (g.el.contains(o.el) || o.el.contains(g.el)))) continue;
       const g = geometria(o);
+      // linha ou seta: o que se vê são as pontas, não a caixa
+      if (ehLinha(o)) {
+        const { a, b } = Fonte.pontasDaLinha(g, Fonte.rotacaoDe(Fonte.valor(o.estado.attrs, "style")));
+        xs.push(a.x, b.x);
+        ys.push(a.y, b.y);
+        continue;
+      }
       xs.push(g.left, g.left + g.width / 2, g.left + g.width);
       ys.push(g.top, g.top + g.height / 2, g.top + g.height);
     }
     return { xs, ys };
+  }
+  const ehLinha = (r) => /^(linha|seta)$/.test(Fonte.formaDe(r.estado.attrs) || "");
+  function imantarPonto(ima, p) {
+    const x = imantar(ima.xs, p.x, 0), y = imantar(ima.ys, p.y, 0);
+    return { x: x.pos, y: y.pos, gx: x.guia, gy: y.guia };
+  }
+  // ponteiro do mouse → px do slide
+  function pontoNoSlide(e, sec) {
+    const s = sec.getBoundingClientRect(), k = escala();
+    return { x: (e.clientX - s.left) / k, y: (e.clientY - s.top) / k };
   }
   function imantar(alvos, pos, tam) {
     let melhor = null;
@@ -2729,6 +2803,12 @@
     for (const a of ["n", "s", "e", "w", "ne", "nw", "se", "sw"]) {
       const h = criar("div", "ed-alca ed-alca-" + a, caixa);
       h.dataset.alca = a;
+    }
+    // girar (redonda, fora da caixa) e as pontas de uma linha ou seta
+    for (const a of ["girar", "ponta-a", "ponta-b"]) {
+      const h = criar("div", "ed-alca ed-alca-" + a, caixa);
+      h.dataset.alca = a;
+      h.title = t(a === "girar" ? "rotate.tip" : "shape.end.tip");
     }
     criar("div", "ed-rotulo", caixa);
     guiaV = criar("div", "ed-guia ed-guia-v", camada);
@@ -2780,7 +2860,7 @@
     // atalhos: [tecla, chave da descrição] (o texto pode ter HTML do dicionário)
     const ATALHOS = [
       ["E", "help.k.e"], ["help.key.click", "help.k.click"], ["help.key.shiftclick", "help.k.shiftclick"],
-      ["help.key.lasso", "help.k.lasso"], ["help.key.drag", "help.k.drag"], ["help.key.arrows", "help.k.arrows"],
+      ["help.key.lasso", "help.k.lasso"], ["help.key.drag", "help.k.drag"], ["help.key.handles", "help.k.handles"], ["help.key.arrows", "help.k.arrows"],
       ["help.key.enter", "help.k.enter"], ["Esc", "help.k.esc"], ["Delete", "help.k.delete"], ["Ctrl+D", "help.k.dup"],
       ["I", "help.k.i"], ["bar.forma", "help.k.shape"], ["Ctrl+Alt+C", "help.k.copystyle"], ["Ctrl+Alt+V", "help.k.pastestyle"],
       ["Ctrl+Shift+] / [", "help.k.layers"], ["N", "help.k.newslide"], ["O", "help.k.o"], ["Ctrl+Z / Ctrl+Y", "help.k.undo"],
@@ -2831,11 +2911,18 @@
     const pos = ehPosicionado(r);
     const temAltura = Fonte.valor(r.estado.attrs, "height") !== null;
     caixa.classList.toggle("ed-movel", pos);
+    const linha = pos && ehLinha(r);
+    // perto do alto da janela a alça de girar ficaria embaixo da barra
+    const rad = graus * Math.PI / 180, cy = b.top + b.height / 2;
+    caixa.classList.toggle("ed-girar-embaixo", cy - Math.cos(rad) * (b.height / 2 + 30) < barra.getBoundingClientRect().bottom + 8 && Math.cos(rad) > 0);
     for (const h of caixa.querySelectorAll(".ed-alca")) {
       const a = h.dataset.alca;
       let ver = pos;
       if (a === "n" || a === "s") ver = pos && temAltura;
       if (a.length === 2) ver = pos && (r.tipo === "img" || temAltura);
+      if (a === "girar") ver = podeGirar(r);
+      else if (a.startsWith("ponta")) ver = linha;
+      else if (linha) ver = false; // o comprimento e o ângulo vão pelas pontas
       h.style.display = ver ? "block" : "none";
     }
     const rot = $(".ed-rotulo", caixa);
@@ -2963,6 +3050,8 @@
   }
   function desligar() {
     E.ativo = false;
+    if (E.arrasto) E.arrasto.cancelar();
+    pararDesenho();
     selecionar(null);
     document.documentElement.classList.remove("ed-editando");
     barra.classList.remove("ed-visivel");
@@ -2999,8 +3088,17 @@
   function aoApertar(e) {
     if (!E.ativo || e.button !== 0) return;
     if (e.target.closest(".ed-barra, .ed-popup, .ed-ajuda, .ed-modal, .ed-inspetor, .ed-menu")) return;
+    if (E.desenho) { e.preventDefault(); e.stopPropagation(); if (!E.arrasto) desenharForma(e); return; }
     const alca = e.target.closest(".ed-alca");
-    if (alca) { e.preventDefault(); e.stopPropagation(); redimensionar(e, alca.dataset.alca); return; }
+    if (alca) {
+      e.preventDefault();
+      e.stopPropagation();
+      const qual = alca.dataset.alca;
+      if (qual === "girar") girar(e);
+      else if (qual === "ponta-a" || qual === "ponta-b") puxarPonta(e, qual.slice(-1));
+      else redimensionar(e, qual);
+      return;
+    }
     const sec = slideAtual();
     if (!sec || !sec.contains(e.target)) return;
     e.preventDefault();
@@ -3009,7 +3107,12 @@
     const r = escolher(e.target, e.altKey);
     // fundo do slide: caixa de seleção (sem arrastar, só tira a seleção)
     if (!r) { selecionarPorCaixa(e, e.shiftKey); return; }
-    if (e.shiftKey) { alternarNaSelecao(r); return; }
+    if (e.shiftKey) {
+      // já selecionado: arrastar move na reta; só um clique o tira da seleção
+      if (E.selecao.includes(r)) mover(e, E.selecao, r, () => alternarNaSelecao(r));
+      else alternarNaSelecao(r);
+      return;
+    }
     // num dos selecionados: arrastar move todos; um clique só fica com ele
     if (multipla() && E.selecao.includes(r)) { mover(e, E.selecao, r); return; }
     selecionar(r);
@@ -3048,7 +3151,8 @@
   // Move os elementos .absolute de `grupo` juntos (os do fluxo ficam). O ímã
   // vale para a caixa que envolve o grupo. Um passo só de desfazer.
   // `clicado`: com vários selecionados, um clique sem arrastar fica só com ele.
-  function mover(e, grupo, clicado) {
+  // (ou faz o que `aoClicar` disser).
+  function mover(e, grupo, clicado, aoClicar = () => selecionar(clicado)) {
     const k = escala();
     const moveis = grupo.filter((r) => ehPosicionado(r) && r.el && r.el.isConnected);
     const x0 = e.clientX, y0 = e.clientY;
@@ -3062,9 +3166,13 @@
       if (!moveis.length) return;
       if (!antes) antes = antesDe(moveis);
       let dx = (ev.clientX - x0) / k, dy = (ev.clientY - y0) / k, gx = null, gy = null;
+      // Shift: só na horizontal ou só na vertical
+      const soX = ev.shiftKey && Math.abs(dx) >= Math.abs(dy), soY = ev.shiftKey && !soX;
+      if (soX) dy = 0;
+      if (soY) dx = 0;
       if (!ev.altKey) {
-        const ix = imantar(ima.xs, caixa0.left + dx, caixa0.width); dx = ix.pos - caixa0.left; gx = ix.guia;
-        const iy = imantar(ima.ys, caixa0.top + dy, caixa0.height); dy = iy.pos - caixa0.top; gy = iy.guia;
+        if (!soY) { const ix = imantar(ima.xs, caixa0.left + dx, caixa0.width); dx = ix.pos - caixa0.left; gx = ix.guia; }
+        if (!soX) { const iy = imantar(ima.ys, caixa0.top + dy, caixa0.height); dy = iy.pos - caixa0.top; gy = iy.guia; }
       }
       for (const r of moveis) {
         const g = g0.get(r);
@@ -3081,7 +3189,7 @@
       window.removeEventListener("pointerup", aoSoltar, true);
       if (moveis.length) desenharGuias(moveis[0], null, null);
       if (antes) confirmar(antes);
-      if (!arrastou && clicado) { selecionar(clicado); return; }
+      if (!arrastou && clicado) { aoClicar(); return; }
       atualizarBarra();
     };
     window.addEventListener("pointermove", aoMover, true);
@@ -3101,9 +3209,17 @@
     // fim, a caixa é deslocada para o lado oposto à alça ficar parado
     const ang = Fonte.rotacaoDe(Fonte.valor(r.estado.attrs, "style")) * Math.PI / 180;
     const cos = Math.cos(ang), sin = Math.sin(ang);
+    const ima = ang ? null : linhasDeIma(r);
     const aoMover = (ev) => {
       const tx = (ev.clientX - x0) / k, ty = (ev.clientY - y0) / k;
-      const dx = tx * cos + ty * sin, dy = -tx * sin + ty * cos;
+      let dx = tx * cos + ty * sin, dy = -tx * sin + ty * cos, gx = null, gy = null;
+      // Shift num canto mantém a proporção (imagens, sempre)
+      const manter = r.tipo === "img" ? qual.length === 2 || !temAltura : ev.shiftKey && qual.length === 2;
+      // ímã no lado que se move (Alt desliga; não vale girado nem na proporção)
+      if (ima && !ev.altKey && !manter) {
+        if (/[ew]/.test(qual)) { const l = g0.left + (qual.includes("e") ? g0.width : 0), ix = imantar(ima.xs, l + dx, 0); dx = ix.pos - l; gx = ix.guia; }
+        if (/[ns]/.test(qual)) { const l = g0.top + (qual.includes("s") ? g0.height : 0), iy = imantar(ima.ys, l + dy, 0); dy = iy.pos - l; gy = iy.guia; }
+      }
       let { left, top, width, height } = g0;
       if (qual.includes("e")) width = g0.width + dx;
       if (qual.includes("w")) { width = g0.width - dx; left = g0.left + dx; }
@@ -3111,9 +3227,11 @@
       if (qual.includes("n")) { height = g0.height - dy; top = g0.top + dy; }
       width = Math.max(12, width);
       height = Math.max(12, height);
-      if (r.tipo === "img" && (qual.length === 2 || !temAltura)) {
-        // imagens mantêm a proporção
-        if (qual === "n" || qual === "s") width = height * razao; else height = width / razao;
+      // o lado oposto fica parado, mesmo no tamanho mínimo
+      if (qual.includes("w")) left = g0.left + g0.width - width;
+      if (qual.includes("n")) top = g0.top + g0.height - height;
+      if (manter) {
+        if (qual === "n" || qual === "s" || (r.tipo !== "img" && height * razao > width)) width = height * razao; else height = width / razao;
         if (qual.includes("w")) left = g0.left + g0.width - width;
         if (qual.includes("n")) top = g0.top + g0.height - height;
       }
@@ -3135,12 +3253,14 @@
       }
       r.estado.attrs = tk;
       pintar(r);
+      desenharGuias(r, gx, gy);
       desenharSelecao();
       mensagem(descrever(r, false), "info", true);
     };
     const aoSoltar = () => {
       window.removeEventListener("pointermove", aoMover, true);
       window.removeEventListener("pointerup", aoSoltar, true);
+      desenharGuias(r, null, null);
       confirmar(antes);
       atualizarBarra();
     };
@@ -3158,7 +3278,7 @@
   }
 
   function aoPassar(e) {
-    if (!E.ativo || e.buttons) return;
+    if (!E.ativo || e.buttons || E.desenho) return;
     const r = e.target.closest && !e.target.closest(".ed-ui") ? escolher(e.target, e.altKey) : null;
     if (!r || E.selecao.includes(r) || !r.el) { sobre.style.display = "none"; return; }
     const b = r.el.getBoundingClientRect();
@@ -3166,7 +3286,7 @@
   }
 
   function aoDuploClique(e) {
-    if (!E.ativo || e.target.closest(".ed-ui")) return;
+    if (!E.ativo || E.desenho || e.target.closest(".ed-ui")) return;
     const sec = slideAtual();
     if (!sec || !sec.contains(e.target)) return;
     e.preventDefault();
@@ -3192,6 +3312,22 @@
       return;
     }
     if (E.modal) return;
+    // no meio de um arrasto ou com uma forma escolhida para desenhar
+    // (Shift e Alt seguem para o acompanhar(), que refaz a conta na hora)
+    if (E.arrasto) {
+      if (k === "Shift" || k === "Alt") return;
+      parar();
+      if (k === "Escape") E.arrasto.cancelar();
+      return;
+    }
+    if (E.desenho && (k === "Escape" || k === "Enter")) {
+      const tipo = E.desenho;
+      parar();
+      pararDesenho();
+      if (k === "Enter") inserirForma(tipo);
+      return;
+    }
+    if (E.desenho && !/^(Shift|Control|Alt|AltGraph|Meta|CapsLock|F\d+)$/.test(k)) pararDesenho(); // outro atalho: larga a forma
     // menu do + Forma com o foco: Enter e as setas ficam com os botões dele
     if (menuFormas && menuFormas.contains(document.activeElement) && k !== "Escape") return;
     if ((k === "e" || k === "E") && semMod) { parar(); desligar(); return; }
@@ -3518,7 +3654,7 @@
       const x = e.target.closest("button[data-forma]");
       if (!x) return;
       fecharMenuFormas();
-      inserirForma(x.dataset.forma);
+      comecarDesenho(x.dataset.forma);
     });
     menuFormas.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); fecharMenuFormas(); } });
     document.addEventListener("pointerdown", foraDoMenuFormas, true);
@@ -3526,25 +3662,35 @@
     if (primeiro) primeiro.focus();
   }
 
-  function inserirForma(tipo) {
+  // Põe uma forma pronta (tamanho padrão), centrada em (cx, cy) ou no slide:
+  // é o que faz um clique sem arrastar (ou Enter) ao desenhar.
+  function inserirForma(tipo, centro) {
     const sec = slideAtual();
     const rs = regDoSlide(sec);
     if (!rs) { avisarSlideSemLigacao(sec); return null; }
     const { W, H } = tamanhoDoSlide(sec);
+    const r = criarForma(tipo, centro ? { cx: centro.x, cy: centro.y } : { cx: W / 2, cy: H / 2 }, sec, rs);
+    terminarForma(r, tipo);
+    return r;
+  }
+  // o registro de uma forma nova, já na página (sem passo de desfazer)
+  function criarForma(tipo, caixa, sec, rs) {
     const el = document.createElement("div");
     sec.appendChild(el);
     const r = novoRegistro({
       tipo: "div", el, sec,
-      estado: { attrs: Fonte.atributosForma(tipo, { cx: W / 2, cy: H / 2 }), corpo: "", apagado: false },
+      estado: { attrs: Fonte.atributosForma(tipo, caixa), corpo: "", apagado: false },
       orig: { attrs: [], corpo: null, apagado: true },
       ancora: { slide: rs },
     });
     el.dataset.ed = r.id;
     pintar(r);
+    return r;
+  }
+  function terminarForma(r, tipo) {
     confirmar([[r, Object.assign(clonar(r.estado), { apagado: true })]]);
     selecionar(r);
     mensagem(t("shape.added", { forma: Fonte.nomeForma(tipo) }), "info");
-    return r;
   }
 
   // =========================================================================
@@ -3621,6 +3767,160 @@
     atualizarBarra();
     mensagem(n ? tn("style.applied", n) : t("style.same"), n ? "ok" : "info");
     return n > 0;
+  }
+
+  // [src/desenhar.js] Com o mouse: desenhar formas, girar e puxar as pontas de linhas e setas.
+  // =========================================================================
+  // Acompanhar um arrasto
+  // =========================================================================
+  // aoMover(ev) a cada movimento e aoSoltar(cancelado) no fim. Apertar ou
+  // soltar Shift/Alt no meio vale na hora; Esc cancela (E.arrasto.cancelar).
+  function acompanhar(e, aoMover, aoSoltar) {
+    let ultimo = e;
+    const mover = (ev) => { ultimo = ev; aoMover(ev); };
+    const tecla = (ev) => {
+      if (ev.key !== "Shift" && ev.key !== "Alt") return;
+      ev.preventDefault(); // Alt sozinho abriria o menu do navegador
+      aoMover({ clientX: ultimo.clientX, clientY: ultimo.clientY, shiftKey: ev.shiftKey, altKey: ev.altKey });
+    };
+    const fim = (cancelado) => {
+      window.removeEventListener("pointermove", mover, true);
+      window.removeEventListener("pointerup", soltar, true);
+      window.removeEventListener("pointercancel", cancelar, true);
+      window.removeEventListener("keydown", tecla, true);
+      window.removeEventListener("keyup", tecla, true);
+      E.arrasto = null;
+      aoSoltar(cancelado);
+    };
+    const soltar = () => fim(false), cancelar = () => fim(true);
+    window.addEventListener("pointermove", mover, true);
+    window.addEventListener("pointerup", soltar, true);
+    window.addEventListener("pointercancel", cancelar, true);
+    window.addEventListener("keydown", tecla, true);
+    window.addEventListener("keyup", tecla, true);
+    E.arrasto = { cancelar };
+  }
+
+  // =========================================================================
+  // Desenhar: + Forma, escolher, e arrastar no slide
+  // =========================================================================
+  function comecarDesenho(tipo) {
+    const sec = slideAtual();
+    if (!regDoSlide(sec)) { avisarSlideSemLigacao(sec); return; }
+    fecharPopup(true);
+    selecionar(null);
+    sobre.style.display = "none";
+    E.desenho = tipo;
+    document.documentElement.classList.add("ed-desenhando");
+    if (document.activeElement && document.activeElement.closest(".ed-ui")) document.activeElement.blur();
+    mensagem(t(tipo === "linha" || tipo === "seta" ? "shape.draw-line" : "shape.draw", { forma: Fonte.nomeForma(tipo) }), "info", true);
+  }
+  function pararDesenho() {
+    if (!E.desenho) return;
+    E.desenho = null;
+    document.documentElement.classList.remove("ed-desenhando");
+    atualizarBarra();
+    if (!E.sel) mensagem("");
+  }
+  function desenharForma(e) {
+    const tipo = E.desenho, sec = slideAtual(), rs = regDoSlide(sec);
+    const linha = tipo === "linha" || tipo === "seta";
+    const ima = linhasDeIma(null, [], sec);
+    const x0 = e.clientX, y0 = e.clientY;
+    const p0 = pontoNoSlide(e, sec), a = e.altKey ? p0 : imantarPonto(ima, p0);
+    let r = null;
+    acompanhar(e, (ev) => {
+      if (!r && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return;
+      let b = pontoNoSlide(ev, sec), gx = null, gy = null;
+      if (ev.shiftKey) { if (linha) b = Fonte.travarAngulo(a, b); } else if (!ev.altKey) { b = imantarPonto(ima, b); gx = b.gx; gy = b.gy; }
+      const caixa = linha ? Fonte.caixaDaLinha(a, b) : Fonte.caixaDoArrasto(a, b, ev.shiftKey);
+      if (!linha) { caixa.width = Math.max(1, caixa.width); caixa.height = Math.max(1, caixa.height); }
+      if (!r) r = criarForma(tipo, caixa, sec, rs);
+      porCaixa(r, caixa, linha ? caixa.graus : 0);
+      desenharGuias(r, gx, gy);
+      mensagem(descrever(r, false), "info", true);
+    }, (cancelado) => {
+      if (r) desenharGuias(r, null, null);
+      pararDesenho();
+      if (cancelado) {
+        if (r) { E.regs.delete(r.id); r.el.remove(); }
+        return;
+      }
+      if (r) {
+        // um risco de poucos px em um dos lados: fica pequeno, mas dá para pegar
+        const g = geometria(r);
+        if (!linha) porCaixa(r, { left: g.left, top: g.top, width: Math.max(12, g.width), height: Math.max(12, g.height) }, 0);
+        terminarForma(r, tipo);
+      } else inserirForma(tipo, p0);
+    });
+  }
+  // posição, tamanho e rotação de uma forma de uma vez (px do slide)
+  function porCaixa(r, caixa, graus) {
+    let tk = r.estado.attrs;
+    for (const k of ["left", "top", "width", "height"]) tk = Fonte.definir(tk, k, comUnidade(tk, k, caixa[k]));
+    for (const k of ["right", "bottom"]) tk = Fonte.definir(tk, k, null);
+    r.estado.attrs = Fonte.definir(tk, "style", Fonte.comRotacao(Fonte.valor(tk, "style"), graus));
+    pintar(r);
+  }
+
+  // =========================================================================
+  // Girar pela alça redonda e puxar as pontas de uma linha
+  // =========================================================================
+  // Um fragmento que não é forma perde o transform enquanto se edita (ver o
+  // CSS): girá-lo com o mouse não mostraria nada.
+  const podeGirar = (r) => !!r && ehPosicionado(r) && !ehLinha(r) &&
+    (!Fonte.temClasse(r.estado.attrs, "fragment") || !!Fonte.formaDe(r.estado.attrs));
+  function voltarAntes(antes) {
+    for (const [r, st] of antes) { r.estado = st; pintar(r); }
+    desenharSelecao();
+    atualizarBarra();
+  }
+  function girar(e) {
+    const r = unico();
+    if (!podeGirar(r)) return;
+    const sec = slideDe(r), g = geometria(r), cs = getComputedStyle(r.el);
+    const c = { x: g.left + (parseFloat(cs.marginLeft) || 0) + g.width / 2, y: g.top + (parseFloat(cs.marginTop) || 0) + g.height / 2 };
+    const p0 = pontoNoSlide(e, sec), graus0 = Fonte.rotacaoDe(Fonte.valor(r.estado.attrs, "style"));
+    const antes = antesDe([r]);
+    document.documentElement.classList.add("ed-girando");
+    acompanhar(e, (ev) => {
+      const graus = Fonte.girarAte(graus0, c, p0, pontoNoSlide(ev, sec), ev.shiftKey ? "passo" : ev.altKey ? "livre" : null);
+      r.estado.attrs = Fonte.definir(r.estado.attrs, "style", Fonte.comRotacao(Fonte.valor(r.estado.attrs, "style"), graus));
+      pintar(r);
+      desenharSelecao();
+      mensagem(t("rotate.live", { graus: decimal(graus) }), "info", true);
+    }, (cancelado) => {
+      document.documentElement.classList.remove("ed-girando");
+      if (cancelado) { voltarAntes(antes); return; }
+      confirmar(antes);
+      atualizarBarra();
+    });
+  }
+  // qual: "a" (começo) ou "b" (fim, onde fica a ponta da seta)
+  function puxarPonta(e, qual) {
+    const r = unico();
+    if (!r || !ehPosicionado(r) || !ehLinha(r)) return;
+    const sec = slideDe(r), g = geometria(r);
+    const pontas = Fonte.pontasDaLinha(g, Fonte.rotacaoDe(Fonte.valor(r.estado.attrs, "style")));
+    const fixa = qual === "a" ? pontas.b : pontas.a, p0 = pontoNoSlide(e, sec);
+    const ima = linhasDeIma(r), antes = antesDe([r]);
+    acompanhar(e, (ev) => {
+      const q = pontoNoSlide(ev, sec);
+      let p = { x: pontas[qual].x + q.x - p0.x, y: pontas[qual].y + q.y - p0.y }, gx = null, gy = null;
+      if (ev.shiftKey) p = Fonte.travarAngulo(fixa, p);
+      else if (!ev.altKey) { p = imantarPonto(ima, p); gx = p.gx; gy = p.gy; }
+      if (Math.hypot(p.x - fixa.x, p.y - fixa.y) < 8) return;
+      const caixa = qual === "a" ? Fonte.caixaDaLinha(p, fixa, g.height) : Fonte.caixaDaLinha(fixa, p, g.height);
+      porCaixa(r, caixa, caixa.graus);
+      desenharGuias(r, gx, gy);
+      desenharSelecao();
+      mensagem(descrever(r, false), "info", true);
+    }, (cancelado) => {
+      desenharGuias(r, null, null);
+      if (cancelado) { voltarAntes(antes); return; }
+      confirmar(antes);
+      atualizarBarra();
+    });
   }
 
   // [src/popup.js] Janelas de edição: fechar e o texto atual de um bloco.
@@ -6520,7 +6820,7 @@
     document.addEventListener("drop", aoArrastarArquivo, true);
     window.addEventListener("keydown", aoTeclar, true);
     window.addEventListener("resize", () => desenharSelecao());
-    Reveal.on("slidechanged", () => { limparEstadosManuais(); selecionar(null); fecharPopup(true); sobre.style.display = "none"; });
+    Reveal.on("slidechanged", () => { if (E.arrasto) E.arrasto.cancelar(); pararDesenho(); limparEstadosManuais(); selecionar(null); fecharPopup(true); sobre.style.display = "none"; });
     Reveal.on("resize", () => setTimeout(desenharSelecao, 0));
     window.addEventListener("beforeunload", (e) => { if (pendentes()) { e.preventDefault(); e.returnValue = ""; } });
     if (typeof Reveal.registerKeyboardShortcut === "function") Reveal.registerKeyboardShortcut("E", t("reveal.shortcut"));
@@ -6528,7 +6828,7 @@
     window.__slideEditor.api = { Fonte, E, montarMudancas, aplicar: (base) => Fonte.aplicar(base, montarMudancas(), []), ligar, desligar, acoes, fonte: () => fonte, caminhoParaImagem,
       planejarGravacao, salvar, pintar, desfazer, refazer, urls: () => [...URLS], criarUrl, coletarUrls,
       selecionar, definirSelecao, alinharSelecao, distribuirSelecao, igualarSelecao, mudarCabecalho,
-      inserirForma, copiarEstiloSel, colarEstiloSel, trocarTema, aplicarTema, geometria, mostrarInspetor };
+      inserirForma, comecarDesenho, copiarEstiloSel, colarEstiloSel, trocarTema, aplicarTema, geometria, mostrarInspetor };
     // voltou de um "Renderizar": continua no modo de edição
     let reabrir = null;
     try { reabrir = sessionStorage.getItem(CHAVE_REABRIR); sessionStorage.removeItem(CHAVE_REABRIR); } catch (e) { /* sem sessionStorage */ }

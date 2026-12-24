@@ -56,6 +56,8 @@
     qmd: null,
     qmdPartes: null,
     popup: null,
+    desenho: null,   // forma escolhida no + Forma, à espera do arrasto no slide
+    arrasto: null,   // { cancelar } enquanto se desenha, gira ou puxa uma ponta
   };
 
   // ---- utilidades -----------------------------------------------------------

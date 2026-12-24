@@ -75,18 +75,35 @@
 
   // ---- ímã: alinhar com as bordas e o centro do slide e dos vizinhos --------
   // `grupo`: os que se movem juntos (não servem de referência uns para os outros)
-  function linhasDeIma(r, grupo = [r]) {
-    const sec = slideDe(r);
+  // (r null: um ponto ou uma forma que ainda não existe, no slide `sec`)
+  function linhasDeIma(r, grupo = [r], sec = slideDe(r)) {
     const { W, H } = tamanhoDoSlide(sec);
     const xs = [0, W / 2, W], ys = [0, H / 2, H];
     for (const o of E.regs.values()) {
       if (grupo.includes(o) || !o.el || o.estado.apagado || slideDe(o) !== sec || !ehPosicionado(o)) continue;
       if (grupo.some((g) => g.el && (g.el.contains(o.el) || o.el.contains(g.el)))) continue;
       const g = geometria(o);
+      // linha ou seta: o que se vê são as pontas, não a caixa
+      if (ehLinha(o)) {
+        const { a, b } = Fonte.pontasDaLinha(g, Fonte.rotacaoDe(Fonte.valor(o.estado.attrs, "style")));
+        xs.push(a.x, b.x);
+        ys.push(a.y, b.y);
+        continue;
+      }
       xs.push(g.left, g.left + g.width / 2, g.left + g.width);
       ys.push(g.top, g.top + g.height / 2, g.top + g.height);
     }
     return { xs, ys };
+  }
+  const ehLinha = (r) => /^(linha|seta)$/.test(Fonte.formaDe(r.estado.attrs) || "");
+  function imantarPonto(ima, p) {
+    const x = imantar(ima.xs, p.x, 0), y = imantar(ima.ys, p.y, 0);
+    return { x: x.pos, y: y.pos, gx: x.guia, gy: y.guia };
+  }
+  // ponteiro do mouse → px do slide
+  function pontoNoSlide(e, sec) {
+    const s = sec.getBoundingClientRect(), k = escala();
+    return { x: (e.clientX - s.left) / k, y: (e.clientY - s.top) / k };
   }
   function imantar(alvos, pos, tam) {
     let melhor = null;

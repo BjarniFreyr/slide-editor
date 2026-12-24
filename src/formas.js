@@ -26,7 +26,7 @@
       const x = e.target.closest("button[data-forma]");
       if (!x) return;
       fecharMenuFormas();
-      inserirForma(x.dataset.forma);
+      comecarDesenho(x.dataset.forma);
     });
     menuFormas.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); fecharMenuFormas(); } });
     document.addEventListener("pointerdown", foraDoMenuFormas, true);
@@ -34,25 +34,35 @@
     if (primeiro) primeiro.focus();
   }
 
-  function inserirForma(tipo) {
+  // Põe uma forma pronta (tamanho padrão), centrada em (cx, cy) ou no slide:
+  // é o que faz um clique sem arrastar (ou Enter) ao desenhar.
+  function inserirForma(tipo, centro) {
     const sec = slideAtual();
     const rs = regDoSlide(sec);
     if (!rs) { avisarSlideSemLigacao(sec); return null; }
     const { W, H } = tamanhoDoSlide(sec);
+    const r = criarForma(tipo, centro ? { cx: centro.x, cy: centro.y } : { cx: W / 2, cy: H / 2 }, sec, rs);
+    terminarForma(r, tipo);
+    return r;
+  }
+  // o registro de uma forma nova, já na página (sem passo de desfazer)
+  function criarForma(tipo, caixa, sec, rs) {
     const el = document.createElement("div");
     sec.appendChild(el);
     const r = novoRegistro({
       tipo: "div", el, sec,
-      estado: { attrs: Fonte.atributosForma(tipo, { cx: W / 2, cy: H / 2 }), corpo: "", apagado: false },
+      estado: { attrs: Fonte.atributosForma(tipo, caixa), corpo: "", apagado: false },
       orig: { attrs: [], corpo: null, apagado: true },
       ancora: { slide: rs },
     });
     el.dataset.ed = r.id;
     pintar(r);
+    return r;
+  }
+  function terminarForma(r, tipo) {
     confirmar([[r, Object.assign(clonar(r.estado), { apagado: true })]]);
     selecionar(r);
     mensagem(t("shape.added", { forma: Fonte.nomeForma(tipo) }), "info");
-    return r;
   }
 
   // =========================================================================

@@ -16,6 +16,7 @@
       MODOS_ALINHAR, caixaEnvolvente, alinhar, distribuir, igualarTamanho,
       FORMAS, CLASSE_FORMA, CLASSE_FORMA_ANTIGA, nomeForma, TAMANHO_FORMA, VAR_FORMA, VAR_FORMA_ANTIGA,
       formaDe, formaAntiga, varsForma, varFormaDe, atributosForma, markdownForma,
+      caixaDoArrasto, travarAngulo, pontasDaLinha, caixaDaLinha, girarAte,
       rotacaoDe, comRotacao, opacidadeDe, comOpacidade, copiarEstilo, aplicarEstilo,
       I18N, t: I18N.t,
     };

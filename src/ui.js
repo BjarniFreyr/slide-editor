@@ -13,6 +13,12 @@
       const h = criar("div", "ed-alca ed-alca-" + a, caixa);
       h.dataset.alca = a;
     }
+    // girar (redonda, fora da caixa) e as pontas de uma linha ou seta
+    for (const a of ["girar", "ponta-a", "ponta-b"]) {
+      const h = criar("div", "ed-alca ed-alca-" + a, caixa);
+      h.dataset.alca = a;
+      h.title = t(a === "girar" ? "rotate.tip" : "shape.end.tip");
+    }
     criar("div", "ed-rotulo", caixa);
     guiaV = criar("div", "ed-guia ed-guia-v", camada);
     guiaH = criar("div", "ed-guia ed-guia-h", camada);
@@ -63,7 +69,7 @@
     // atalhos: [tecla, chave da descrição] (o texto pode ter HTML do dicionário)
     const ATALHOS = [
       ["E", "help.k.e"], ["help.key.click", "help.k.click"], ["help.key.shiftclick", "help.k.shiftclick"],
-      ["help.key.lasso", "help.k.lasso"], ["help.key.drag", "help.k.drag"], ["help.key.arrows", "help.k.arrows"],
+      ["help.key.lasso", "help.k.lasso"], ["help.key.drag", "help.k.drag"], ["help.key.handles", "help.k.handles"], ["help.key.arrows", "help.k.arrows"],
       ["help.key.enter", "help.k.enter"], ["Esc", "help.k.esc"], ["Delete", "help.k.delete"], ["Ctrl+D", "help.k.dup"],
       ["I", "help.k.i"], ["bar.forma", "help.k.shape"], ["Ctrl+Alt+C", "help.k.copystyle"], ["Ctrl+Alt+V", "help.k.pastestyle"],
       ["Ctrl+Shift+] / [", "help.k.layers"], ["N", "help.k.newslide"], ["O", "help.k.o"], ["Ctrl+Z / Ctrl+Y", "help.k.undo"],
@@ -114,11 +120,18 @@
     const pos = ehPosicionado(r);
     const temAltura = Fonte.valor(r.estado.attrs, "height") !== null;
     caixa.classList.toggle("ed-movel", pos);
+    const linha = pos && ehLinha(r);
+    // perto do alto da janela a alça de girar ficaria embaixo da barra
+    const rad = graus * Math.PI / 180, cy = b.top + b.height / 2;
+    caixa.classList.toggle("ed-girar-embaixo", cy - Math.cos(rad) * (b.height / 2 + 30) < barra.getBoundingClientRect().bottom + 8 && Math.cos(rad) > 0);
     for (const h of caixa.querySelectorAll(".ed-alca")) {
       const a = h.dataset.alca;
       let ver = pos;
       if (a === "n" || a === "s") ver = pos && temAltura;
       if (a.length === 2) ver = pos && (r.tipo === "img" || temAltura);
+      if (a === "girar") ver = podeGirar(r);
+      else if (a.startsWith("ponta")) ver = linha;
+      else if (linha) ver = false; // o comprimento e o ângulo vão pelas pontas
       h.style.display = ver ? "block" : "none";
     }
     const rot = $(".ed-rotulo", caixa);
@@ -246,6 +259,8 @@
   }
   function desligar() {
     E.ativo = false;
+    if (E.arrasto) E.arrasto.cancelar();
+    pararDesenho();
     selecionar(null);
     document.documentElement.classList.remove("ed-editando");
     barra.classList.remove("ed-visivel");

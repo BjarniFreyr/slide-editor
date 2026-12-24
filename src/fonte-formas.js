@@ -94,6 +94,53 @@
       return estiloCom(estilo, "transform", novo || null);
     }
 
+    // ---- desenhar, girar e puxar pontas com o mouse (px do slide) -----------
+    const PASSO_ANGULO = 15;  // com Shift
+    const IMA_ANGULO = 3;     // sem Shift: gruda em 0, 90, 180 e 270 a esta distância
+    const paraGraus = (rad) => rad * 180 / Math.PI;
+    // de onde o arrasto começou (a) até onde está (b) → a caixa da forma;
+    // `igual` (Shift): largura e altura iguais, para o lado do ponteiro
+    function caixaDoArrasto(a, b, igual) {
+      let w = b.x - a.x, h = b.y - a.y;
+      if (igual) {
+        const lado = Math.max(Math.abs(w), Math.abs(h));
+        w = w < 0 ? -lado : lado;
+        h = h < 0 ? -lado : lado;
+      }
+      return { left: Math.min(a.x, a.x + w), top: Math.min(a.y, a.y + h), width: Math.abs(w), height: Math.abs(h) };
+    }
+    // o ponto b levado ao múltiplo de 15° mais próximo em volta de a (Shift)
+    function travarAngulo(a, b) {
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const ang = Math.round(paraGraus(Math.atan2(dy, dx)) / PASSO_ANGULO) * PASSO_ANGULO * Math.PI / 180;
+      const d = dx * Math.cos(ang) + dy * Math.sin(ang);
+      return { x: a.x + d * Math.cos(ang), y: a.y + d * Math.sin(ang) };
+    }
+    // Uma linha (ou seta) é uma caixa horizontal girada em volta do centro,
+    // com o traço no meio: as pontas são o meio dos lados esquerdo e direito.
+    function pontasDaLinha(caixa, graus) {
+      const cx = caixa.left + caixa.width / 2, cy = caixa.top + caixa.height / 2;
+      const r = (graus || 0) * Math.PI / 180, dx = Math.cos(r) * caixa.width / 2, dy = Math.sin(r) * caixa.width / 2;
+      return { a: { x: cx - dx, y: cy - dy }, b: { x: cx + dx, y: cy + dy } };
+    }
+    function caixaDaLinha(a, b, altura = TAMANHO_FORMA.linha[1]) {
+      const width = Math.hypot(b.x - a.x, b.y - a.y);
+      return {
+        left: (a.x + b.x) / 2 - width / 2, top: (a.y + b.y) / 2 - altura / 2, width, height: altura,
+        graus: normalizarGraus(paraGraus(Math.atan2(b.y - a.y, b.x - a.x))),
+      };
+    }
+    // a rotação nova quando a alça, que começou em p0, vai para p (em volta de
+    // c). modo: "passo" (Shift: de 15 em 15), "livre" (Alt) ou nada (inteiros,
+    // grudando nos ângulos retos)
+    function girarAte(graus0, c, p0, p, modo) {
+      const bruto = graus0 + paraGraus(Math.atan2(p.y - c.y, p.x - c.x) - Math.atan2(p0.y - c.y, p0.x - c.x));
+      if (modo === "passo") return normalizarGraus(Math.round(bruto / PASSO_ANGULO) * PASSO_ANGULO);
+      const reto = Math.round(bruto / 90) * 90;
+      if (modo !== "livre" && Math.abs(bruto - reto) <= IMA_ANGULO) return normalizarGraus(reto);
+      return normalizarGraus(Math.round(bruto));
+    }
+
     // ---- opacidade: opacity no style= (em %, de 0 a 100) ------------------
     function opacidadeDe(estilo) {
       const v = estiloProp(estilo, "opacity");

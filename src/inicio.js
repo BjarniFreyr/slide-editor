@@ -44,7 +44,7 @@
     document.addEventListener("drop", aoArrastarArquivo, true);
     window.addEventListener("keydown", aoTeclar, true);
     window.addEventListener("resize", () => desenharSelecao());
-    Reveal.on("slidechanged", () => { limparEstadosManuais(); selecionar(null); fecharPopup(true); sobre.style.display = "none"; });
+    Reveal.on("slidechanged", () => { if (E.arrasto) E.arrasto.cancelar(); pararDesenho(); limparEstadosManuais(); selecionar(null); fecharPopup(true); sobre.style.display = "none"; });
     Reveal.on("resize", () => setTimeout(desenharSelecao, 0));
     window.addEventListener("beforeunload", (e) => { if (pendentes()) { e.preventDefault(); e.returnValue = ""; } });
     if (typeof Reveal.registerKeyboardShortcut === "function") Reveal.registerKeyboardShortcut("E", t("reveal.shortcut"));
@@ -52,7 +52,7 @@
     window.__slideEditor.api = { Fonte, E, montarMudancas, aplicar: (base) => Fonte.aplicar(base, montarMudancas(), []), ligar, desligar, acoes, fonte: () => fonte, caminhoParaImagem,
       planejarGravacao, salvar, pintar, desfazer, refazer, urls: () => [...URLS], criarUrl, coletarUrls,
       selecionar, definirSelecao, alinharSelecao, distribuirSelecao, igualarSelecao, mudarCabecalho,
-      inserirForma, copiarEstiloSel, colarEstiloSel, trocarTema, aplicarTema, geometria, mostrarInspetor };
+      inserirForma, comecarDesenho, copiarEstiloSel, colarEstiloSel, trocarTema, aplicarTema, geometria, mostrarInspetor };
     // voltou de um "Renderizar": continua no modo de edição
     let reabrir = null;
     try { reabrir = sessionStorage.getItem(CHAVE_REABRIR); sessionStorage.removeItem(CHAVE_REABRIR); } catch (e) { /* sem sessionStorage */ }
