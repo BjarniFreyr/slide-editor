@@ -16,6 +16,10 @@ JavaScript file and one CSS file.
 - Turn it off for the final version with `slide-editor: false`: nothing of the
   editor goes into the page (shapes keep working, see below).
 
+> **How it was made:** the author decided what the editor should do and used it in
+> their own presentations. The code was written by AI, with
+> [Claude Code](https://claude.com/claude-code), from Anthropic.
+
 ## Contents
 
 - [Installation](#installation)
@@ -351,6 +355,10 @@ antigas, em português, continuam aceitas como sinônimos: `editor-de-slides:`
 (`.ed-forma` com `.ed-retangulo`, `.ed-circulo`, `.ed-linha`, `.ed-seta` e as
 variáveis `--ed-forma-cor`, `--ed-forma-espessura`, `--ed-forma-fundo`)
 continuam sendo desenhadas e editadas; formas novas usam `.se-shape`.
+
+O autor decidiu o que o editor deveria fazer e o usou nas próprias
+apresentações. O código foi escrito por IA, com o
+[Claude Code](https://claude.com/claude-code), da Anthropic.
 
 ## License
 
